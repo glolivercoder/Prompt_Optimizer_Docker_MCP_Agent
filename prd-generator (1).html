@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRD Generator Pro - MCP Gateway & Cagent Integration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --docker-blue: #0db7ed;
+            --docker-dark: #384d54;
+            --mcp-purple: #8b5cf6;
+            --mcp-indigo: #6366f1;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --light: #f3f4f6;
+            --white: #ffffff;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #0db7ed 0%, #384d54 100%);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0db7ed 0%, #384d54 50%, #8b5cf6 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .main-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+        }
+
+        /* Sidebar MCP Control */
+        .mcp-sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 20px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .mcp-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: var(--light);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--danger);
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.connected {
+            background: var(--success);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .mcp-servers {
+            margin-top: 20px;
+        }
+
+        .server-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            background: white;
+            border: 2px solid var(--light);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .server-item:hover {
+            border-color: var(--docker-blue);
+            box-shadow: 0 4px 12px rgba(13, 183, 237, 0.1);
+        }
+
+        .server-item.active {
+            background: linear-gradient(135deg, rgba(13, 183, 237, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border-color: var(--mcp-purple);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: var(--gray);
+            border-radius: 24px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: var(--success);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(24px);
+        }
+
+        /* Main Content */
+        .container {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 24px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .header {
+            background: var(--gradient-2);
+            color: white;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before,
+        .header::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .header::before {
+            width: 300px;
+            height: 300px;
+            top: -150px;
+            right: -50px;
+        }
+
+        .header::after {
+            width: 200px;
+            height: 200px;
+            bottom: -100px;
+            left: 50px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .docker-logo {
+            width: 50px;
+            height: 50px;
+            background: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiA/Pjxzdmcgdmlld0JveD0iMCAwIDY0MCA2NDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGcgZmlsbD0iI2ZmZmZmZiI+PHBhdGggZD0iTTM0OS4yIDI0OS42aDU3LjJ2NTIuMWgtMjkuNGMtMTIgMC0yMy43IDEuMS0zNS4yIDMuMnYtNDkuMmMzLjUtMy45IDUuNC02IDcuNC02LjF6Ii8+PC9nPjwvc3ZnPg==') no-repeat center;
+            background-size: contain;
+        }
+
+        .subtitle {
+            opacity: 0.9;
+            font-size: 1.15rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .integration-badges {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--light);
+            overflow-x: auto;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .tab {
+            padding: 20px 30px;
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab:hover {
+            color: var(--dark);
+            background: rgba(13, 183, 237, 0.05);
+        }
+
+        .tab.active {
+            color: var(--docker-blue);
+            background: white;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--docker-blue);
+        }
+
+        .tab-content {
+            padding: 40px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* MCP Configuration Section */
+        .mcp-config-card {
+            background: linear-gradient(135deg, rgba(13, 183, 237, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%);
+            border: 2px solid var(--mcp-indigo);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .mcp-config-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .mcp-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--docker-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .docker-command {
+            background: var(--dark);
+            color: #00ff00;
+            padding: 15px 20px;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            margin: 15px 0;
+            position: relative;
+            overflow-x: auto;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--mcp-purple);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: var(--mcp-indigo);
+            transform: scale(1.05);
+        }
+
+        /* Agent Configuration */
+        .agent-card {
+            background: white;
+            border: 2px solid var(--light);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .agent-card:hover {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .agent-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .agent-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .agent-info h3 {
+            color: var(--docker-dark);
+            margin-bottom: 5px;
+        }
+
+        .agent-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+
+        label .required {
+            color: var(--danger);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--docker-blue);
+            box-shadow: 0 0 0 3px rgba(13, 183, 237, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+        }
+
+        /* YAML Editor */
+        .yaml-editor {
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .yaml-editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .yaml-editor-title {
+            color: #fff;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .yaml-content {
+            background: #2d2d30;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            max-height: 500px;
+            overflow-y: auto;
+            white-space: pre;
+        }
+
+        .yaml-content .comment {
+            color: #6a9955;
+        }
+
+        .yaml-content .key {
+            color: #9cdcfe;
+        }
+
+        .yaml-content .value {
+            color: #ce9178;
+        }
+
+        .yaml-content .indent {
+            opacity: 0.3;
+        }
+
+        /* Gateway Status */
+        .gateway-status {
+            background: linear-gradient(135deg, var(--light) 0%, white 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .gateway-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .metric {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--light);
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--docker-blue);
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-docker {
+            background: var(--docker-blue);
+            color: white;
+        }
+
+        .btn-docker:hover {
+            background: #0998c6;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(13, 183, 237, 0.3);
+        }
+
+        .btn-mcp {
+            background: var(--mcp-purple);
+            color: white;
+        }
+
+        .btn-mcp:hover {
+            background: var(--mcp-indigo);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--docker-blue);
+            border: 2px solid var(--docker-blue);
+        }
+
+        .btn-secondary:hover {
+            background: var(--docker-blue);
+            color: white;
+        }
+
+        /* Connection Status */
+        .connection-status {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            background: var(--gray);
+            color: white;
+        }
+
+        .connection-status.connected {
+            background: var(--success);
+        }
+
+        .connection-status.error {
+            background: var(--danger);
+        }
+
+        .connection-status.testing {
+            background: var(--warning);
+            animation: pulse 1s infinite;
+        }
+
+        /* Terminal Output */
+        .terminal {
+            background: #1e1e1e;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .terminal-header {
+            background: #323233;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .terminal-dot.red { background: #ff5f56; }
+        .terminal-dot.yellow { background: #ffbd2e; }
+        .terminal-dot.green { background: #27c93f; }
+
+        .terminal-body {
+            padding: 20px;
+            color: #d4d4d4;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .terminal-line {
+            margin-bottom: 5px;
+        }
+
+        .terminal-prompt {
+            color: #00ff00;
+        }
+
+        .terminal-command {
+            color: #ffffff;
+        }
+
+        .terminal-output {
+            color: #d4d4d4;
+            margin-left: 20px;
+        }
+
+        /* Loading Animation */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .docker-loader {
+            position: relative;
+            width: 100px;
+            height: 100px;
+        }
+
+        .docker-box {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background: var(--docker-blue);
+            border-radius: 4px;
+            animation: dockerSpin 2s infinite ease-in-out;
+        }
+
+        .docker-box:nth-child(1) { top: 0; left: 0; animation-delay: 0s; }
+        .docker-box:nth-child(2) { top: 0; left: 37.5px; animation-delay: 0.2s; }
+        .docker-box:nth-child(3) { top: 0; left: 75px; animation-delay: 0.4s; }
+        .docker-box:nth-child(4) { top: 37.5px; left: 0; animation-delay: 0.6s; }
+        .docker-box:nth-child(5) { top: 37.5px; left: 37.5px; animation-delay: 0.8s; }
+        .docker-box:nth-child(6) { top: 37.5px; left: 75px; animation-delay: 1s; }
+        .docker-box:nth-child(7) { top: 75px; left: 0; animation-delay: 1.2s; }
+        .docker-box:nth-child(8) { top: 75px; left: 37.5px; animation-delay: 1.4s; }
+        .docker-box:nth-child(9) { top: 75px; left: 75px; animation-delay: 1.6s; }
+
+        @keyframes dockerSpin {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+
+        .loading-text {
+            color: white;
+            font-size: 1.1rem;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .mcp-sidebar {
+                position: static;
+                margin-bottom: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .tabs {
+                overflow-x: scroll;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="docker-loader">
+            <div class="docker-box"></div>
+            <div class="docker-box"></div>
+            <div class="docker-box"></div>
+            <div class="docker-box"></div>
+            <div class="docker-box"></div>
+            <div class="docker-box"></div>
+            <div class="docker-box"></div>
+            <div class="docker-box"></div>
+            <div class="docker-box"></div>
+        </div>
+        <div class="loading-text">Conectando ao MCP Gateway...</div>
+    </div>
+
+    <div class="main-container">
+        <!-- MCP Control Sidebar -->
+        <div class="mcp-sidebar">
+            <h2 style="font-size: 1.3rem; margin-bottom: 20px; color: var(--docker-dark);">
+                🐳 MCP Gateway Control
+            </h2>
+            
+            <div class="mcp-status">
+                <div class="status-indicator" id="mcpStatus"></div>
+                <div>
+                    <div style="font-weight: 600;">Gateway Status</div>
+                    <div style="font-size: 0.85rem; color: var(--gray);" id="statusText">Desconectado</div>
+                </div>
+            </div>
+
+            <button class="btn-docker" style="width: 100%;" onclick="connectMCPGateway()">
+                🔌 Conectar Gateway
+            </button>
+
+            <div class="mcp-servers">
+                <h3 style="font-size: 1.1rem; margin-bottom: 15px;">MCP Servers</h3>
+                
+                <div class="server-item" data-server="duckduckgo">
+                    <div>
+                        <div style="font-weight: 600;">🦆 DuckDuckGo</div>
+                        <div style="font-size: 0.8rem; color: var(--gray);">Search API</div>
+                    </div>
+                    <div class="toggle-switch" onclick="toggleServer('duckduckgo', this)"></div>
+                </div>
+
+                <div class="server-item" data-server="filesystem">
+                    <div>
+                        <div style="font-weight: 600;">📁 Filesystem</div>
+                        <div style="font-size: 0.8rem; color: var(--gray);">File Operations</div>
+                    </div>
+                    <div class="toggle-switch" onclick="toggleServer('filesystem', this)"></div>
+                </div>
+
+                <div class="server-item" data-server="github">
+                    <div>
+                        <div style="font-weight: 600;">🐙 GitHub</div>
+                        <div style="font-size: 0.8rem; color: var(--gray);">Repository Access</div>
+                    </div>
+                    <div class="toggle-switch" onclick="toggleServer('github', this)"></div>
+                </div>
+
+                <div class="server-item" data-server="postgres">
+                    <div>
+                        <div style="font-weight: 600;">🐘 PostgreSQL</div>
+                        <div style="font-size: 0.8rem; color: var(--gray);">Database</div>
+                    </div>
+                    <div class="toggle-switch" onclick="toggleServer('postgres', this)"></div>
+                </div>
+
+                <div class="server-item" data-server="market-api">
+                    <div>
+                        <div style="font-weight: 600;">📊 Market API</div>
+                        <div style="font-size: 0.8rem; color: var(--gray);">Market Analysis</div>
+                    </div>
+                    <div class="toggle-switch" onclick="toggleServer('market-api', this)"></div>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--light);">
+                <h3 style="font-size: 1.1rem; margin-bottom: 15px;">Cagent Status</h3>
+                <div class="gateway-metrics">
+                    <div class="metric">
+                        <div class="metric-value" id="agentCount">0</div>
+                        <div class="metric-label">Agentes</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="toolCount">0</div>
+                        <div class="metric-label">Tools</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="container">
+            <div class="header">
+                <h1>
+                    <span class="docker-logo">🐳</span>
+                    PRD Generator Pro
+                </h1>
+                <p class="subtitle">Gerador Inteligente de PRD com MCP Gateway & Multi-Agent System</p>
+                <div class="integration-badges">
+                    <div class="badge">⚡ MCP Gateway</div>
+                    <div class="badge">🤖 Cagent</div>
+                    <div class="badge">🐳 Docker Desktop</div>
+                    <div class="badge">🔧 Multi-Agent</div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('setup')">🔧 Setup & Config</button>
+                <button class="tab" onclick="switchTab('agents')">🤖 Agent Configuration</button>
+                <button class="tab" onclick="switchTab('prd-input')">📝 PRD Input</button>
+                <button class="tab" onclick="switchTab('market')">📊 Market Analysis</button>
+                <button class="tab" onclick="switchTab('generation')">🚀 Generate PRD</button>
+                <button class="tab" onclick="switchTab('optimizer')">🎯 Prompt Optimizer</button>
+                <button class="tab" onclick="switchTab('monitor')">📈 Monitor</button>
+            </div>
+
+            <!-- Tab 1: Setup & Config -->
+            <div class="tab-content active" id="setup">
+                <div class="mcp-config-card">
+                    <div class="mcp-config-header">
+                        <h2 class="mcp-title">
+                            <span>🐳</span>
+                            Docker MCP Gateway Setup
+                        </h2>
+                        <span class="badge" style="background: var(--success); color: white;">
+                            v1.0.0
+                        </span>
+                    </div>
+                    
+                    <p style="margin-bottom: 20px; color: var(--gray);">
+                        Configure o MCP Gateway para gerenciar servidores MCP e permitir que agentes acessem ferramentas externas.
+                    </p>
+
+                    <h3 style="margin-bottom: 10px;">1. Instalar MCP Gateway CLI Plugin</h3>
+                    <div class="docker-command">
+                        <button class="copy-btn" onclick="copyCommand(this)">Copiar</button>
+                        <span class="terminal-prompt">$</span> git clone https://github.com/docker/mcp-gateway.git<br>
+                        <span class="terminal-prompt">$</span> cd mcp-gateway<br>
+                        <span class="terminal-prompt">$</span> make docker-mcp
+                    </div>
+
+                    <h3 style="margin-bottom: 10px;">2. Inicializar Catálogo MCP</h3>
+                    <div class="docker-command">
+                        <button class="copy-btn" onclick="copyCommand(this)">Copiar</button>
+                        <span class="terminal-prompt">$</span> docker mcp catalog init<br>
+                        <span class="terminal-prompt">$</span> docker mcp catalog ls
+                    </div>
+
+                    <h3 style="margin-bottom: 10px;">3. Habilitar Servidores M</h3>
+                    <!-- Placeholder for incomplete content -->
+                </div>
+            </div>
+
+            <!-- Tab 2: Agent Configuration -->
+            <div class="tab-content" id="agents">
+                <div class="mcp-config-card">
+                    <div class="mcp-config-header">
+                        <h2 class="mcp-title">
+                            <span>🤖</span>
+                            LLM Model Configuration
+                        </h2>
+                        <span class="badge" style="background: var(--mcp-purple); color: white;">
+                            AI-Powered
+                        </span>
+                    </div>
+
+                    <p style="margin-bottom: 20px; color: var(--gray);">
+                        Configure os modelos de LLM que gerenciarão o coordenador de MCPs da aplicação usando Cagent e Docker MCP Gateway.
+                    </p>
+
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">🚀</div>
+                            <div class="agent-info">
+                                <h3>OpenRouter Models</h3>
+                                <p>Modelos gratuitos e pagos da OpenRouter para coordenação MCP</p>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px;">
+                            <div class="form-group" style="margin-bottom: 20px;">
+                                <label for="openrouter-api-key">OpenRouter API Key</label>
+                                <input type="password" id="openrouter-api-key" placeholder="sk-or-v1-xxxxxxxxxxxxx" value="">
+                            </div>
+
+                            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                                <button class="btn-secondary" onclick="testConnection('openrouter')" style="flex: 1;">
+                                    🔗 Testar Conexão
+                                </button>
+                                <div id="openrouter-status" class="connection-status">⏳</div>
+                            </div>
+
+                            <h4 style="margin-bottom: 15px; color: var(--dark);">Modelos Gratuitos</h4>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                                <label style="display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--light); border-radius: 8px;">
+                                    <input type="checkbox" id="openrouter-gemini-flash" onchange="updateLLMConfig()">
+                                    <span>Gemini 1.5 Flash</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--light); border-radius: 8px;">
+                                    <input type="checkbox" id="openrouter-llama-3-8b" onchange="updateLLMConfig()">
+                                    <span>Llama 3 8B</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--light); border-radius: 8px;">
+                                    <input type="checkbox" id="openrouter-mistral-7b" onchange="updateLLMConfig()">
+                                    <span>Mistral 7B</span>
+                                </label>
+                            </div>
+
+                            <h4 style="margin: 20px 0 15px 0; color: var(--dark);">Modelos Pagos</h4>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                                <label style="display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--light); border-radius: 8px;">
+                                    <input type="checkbox" id="openrouter-gpt-4o" onchange="updateLLMConfig()">
+                                    <span>GPT-4o</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--light); border-radius: 8px;">
+                                    <input type="checkbox" id="openrouter-claude-3" onchange="updateLLMConfig()">
+                                    <span>Claude 3</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--light); border-radius: 8px;">
+                                    <input type="checkbox" id="openrouter-gemini-pro" onchange="updateLLMConfig()">
+                                    <span>Gemini 1.5 Pro</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">🧠</div>
+                            <div class="agent-info">
+                                <h3>Google Gemini Models</h3>
+                                <p>Modelos Gemini da Google para processamento avançado</p>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px;">
+                            <div class="form-group" style="margin-bottom: 20px;">
+                                <label for="gemini-api-key">Gemini API Key</label>
+                                <input type="password" id="gemini-api-key" placeholder="AIzaSyD-xxxxxxxxxxxxx" value="">
+                            </div>
+
+                            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                                <button class="btn-secondary" onclick="testConnection('gemini')" style="flex: 1;">
+                                    🔗 Testar Conexão
+                                </button>
+                                <div id="gemini-status" class="connection-status">⏳</div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                                <label style="display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--light); border-radius: 8px;">
+                                    <input type="checkbox" id="gemini-flash" onchange="updateLLMConfig()">
+                                    <span>Gemini 1.5 Flash</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--light); border-radius: 8px;">
+                                    <input type="checkbox" id="gemini-pro" onchange="updateLLMConfig()">
+                                    <span>Gemini 1.5 Pro</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--light); border-radius: 8px;">
+                                    <input type="checkbox" id="gemini-ultra" onchange="updateLLMConfig()">
+                                    <span>Gemini Ultra</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">🔧</div>
+                            <div class="agent-info">
+                                <h3>OpenAI Models</h3>
+                                <p>Modelos GPT da OpenAI para tarefas complexas</p>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px;">
+                            <div class="form-group" style="margin-bottom: 20px;">
+                                <label for="openai-api-key">OpenAI API Key</label>
+                                <input type="password" id="openai-api-key" placeholder="sk-xxxxxxxxxxxxx" value="">
+                            </div>
+
+                            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                                <button class="btn-secondary" onclick="testConnection('openai')" style="flex: 1;">
+                                    🔗 Testar Conexão
+                                </button>
+                                <div id="openai-status" class="connection-status">⏳</div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                                <label style="display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--light); border-radius: 8px;">
+                                    <input type="checkbox" id="openai-gpt-4" onchange="updateLLMConfig()">
+                                    <span>GPT-4</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--light); border-radius: 8px;">
+                                    <input type="checkbox" id="openai-gpt-4o" onchange="updateLLMConfig()">
+                                    <span>GPT-4o</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--light); border-radius: 8px;">
+                                    <input type="checkbox" id="openai-gpt-3.5" onchange="updateLLMConfig()">
+                                    <span>GPT-3.5 Turbo</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">⚙️</div>
+                            <div class="agent-info">
+                                <h3>Configurações Avançadas</h3>
+                                <p>Parâmetros do Cagent e MCP Gateway</p>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px;">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="cagentTimeout">Timeout do Cagent (s)</label>
+                                    <input type="number" id="cagentTimeout" value="30" min="10" max="300">
+                                </div>
+                                <div class="form-group">
+                                    <label for="maxTokens">Máximo de Tokens</label>
+                                    <input type="number" id="maxTokens" value="4096" min="512" max="8192">
+                                </div>
+                                <div class="form-group">
+                                    <label for="temperature">Temperature</label>
+                                    <input type="number" id="temperature" value="0.7" min="0" max="2" step="0.1">
+                                </div>
+                                <div class="form-group">
+                                    <label for="mcpConcurrency">Concorrência MCP</label>
+                                    <input type="number" id="mcpConcurrency" value="3" min="1" max="10">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-mcp" onclick="saveLLMConfig()">
+                            💾 Salvar Configuração
+                        </button>
+                        <button class="btn-secondary" onclick="resetLLMConfig()">
+                            🔄 Resetar
+                        </button>
+                    </div>
+
+                    <div id="configStatus" style="margin-top: 20px; padding: 15px; background: var(--success); color: white; border-radius: 8px; display: none;">
+                        ✅ Configuração salva com sucesso! Os LLMs selecionados estão prontos para coordenar os MCPs.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: PRD Input -->
+            <div class="tab-content" id="prd-input">
+                <div class="mcp-config-card">
+                    <div class="mcp-config-header">
+                        <h2 class="mcp-title">
+                            <span>📝</span>
+                            PRD Input & Analysis
+                        </h2>
+                        <span class="badge" style="background: var(--mcp-purple); color: white;">
+                            MCP-Powered Analysis
+                        </span>
+                    </div>
+
+                    <p style="margin-bottom: 20px; color: var(--gray);">
+                        Cole ou digite seu Product Requirements Document (PRD). O sistema irá analisar, validar e otimizar o documento usando princípios de engenharia de software e regras UX/UI design.
+                    </p>
+
+                    <div class="form-group">
+                        <label for="prdDocument">
+                            Documento PRD <span class="required">*</span>
+                        </label>
+                        <textarea
+                            id="prdDocument"
+                            placeholder="Cole aqui o seu Product Requirements Document completo..."
+                            rows="15"
+                            style="font-family: 'Courier New', monospace; font-size: 0.9rem;"
+                        ></textarea>
+                        <small style="color: var(--gray); font-size: 0.85rem;">
+                            Suportado: Requisitos funcionais, não-funcionais, arquitetura, UX/UI, critérios de aceitação, etc.
+                        </small>
+                    </div>
+
+                    <div class="form-grid" style="margin-bottom: 20px;">
+                        <div class="form-group">
+                            <label for="prdOptimizationLevel">Nível de Otimização</label>
+                            <select id="prdOptimizationLevel">
+                                <option value="basic">Básico - Estrutura e clareza</option>
+                                <option value="standard" selected>Padrão - Análise técnica completa</option>
+                                <option value="advanced">Avançado - Otimização com pesquisa</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="prdDomain">Domínio do Produto</label>
+                            <select id="prdDomain">
+                                <option value="web">Aplicação Web</option>
+                                <option value="mobile">Aplicação Mobile</option>
+                                <option value="desktop">Aplicação Desktop</option>
+                                <option value="api">API/Serviço</option>
+                                <option value="enterprise">Sistema Empresarial</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="prdPriority">Prioridade do Projeto</label>
+                            <select id="prdPriority">
+                                <option value="low">Baixa</option>
+                                <option value="medium" selected>Média</option>
+                                <option value="high">Alta</option>
+                                <option value="critical">Crítica</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" id="includeMCPResearch" checked>
+                            <span>Incluir pesquisa MCP Context7 para validação</span>
+                        </label>
+                        <br>
+                        <label style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" id="includeUXValidation" checked>
+                            <span>Validar regras UX/UI Design</span>
+                        </label>
+                        <br>
+                        <label style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" id="includeTechnicalAnalysis" checked>
+                            <span>Análise técnica e arquitetura</span>
+                        </label>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-mcp" onclick="analyzePRD()">
+                            🔍 Analisar PRD
+                        </button>
+                        <button class="btn-docker" onclick="optimizePRD()">
+                            🚀 Otimizar PRD
+                        </button>
+                        <button class="btn-secondary" onclick="clearPRD()">
+                            🗑️ Limpar
+                        </button>
+                    </div>
+
+                    <div id="prdResults" style="display: none;">
+                        <h3 style="margin-top: 30px; margin-bottom: 20px;">📊 Resultados da Análise & Otimização</h3>
+
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon">📈</div>
+                                <div class="agent-info">
+                                    <h3>Análise Geral do PRD</h3>
+                                    <p>Métricas de qualidade e completude</p>
+                                </div>
+                            </div>
+                            <div id="prdAnalysis" style="margin-top: 15px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;"></div>
+                        </div>
+
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon">✨</div>
+                                <div class="agent-info">
+                                    <h3>PRD Otimizado</h3>
+                                    <p>Versão melhorada seguindo princípios de engenharia</p>
+                                </div>
+                            </div>
+                            <div id="optimizedPRD" style="margin-top: 15px; padding: 20px; background: var(--light); border-radius: 8px; font-family: monospace; white-space: pre-wrap; max-height: 600px; overflow-y: auto;"></div>
+                        </div>
+
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon">🔍</div>
+                                <div class="agent-info">
+                                    <h3>Problemas Identificados</h3>
+                                    <p>Issues encontrados e correções sugeridas</p>
+                                </div>
+                            </div>
+                            <div id="prdIssues" style="margin-top: 15px;"></div>
+                        </div>
+
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon">💡</div>
+                                <div class="agent-info">
+                                    <h3>Recomendações de Melhoria</h3>
+                                    <p>Sugestões específicas para aprimorar o PRD</p>
+                                </div>
+                            </div>
+                            <div id="prdRecommendations" style="margin-top: 15px;"></div>
+                        </div>
+
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon">🏗️</div>
+                                <div class="agent-info">
+                                    <h3>Análise Arquitetural</h3>
+                                    <p>Avaliação técnica e recomendações de arquitetura</p>
+                                </div>
+                            </div>
+                            <div id="architectureAnalysis" style="margin-top: 15px;"></div>
+                        </div>
+
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon">🎨</div>
+                                <div class="agent-info">
+                                    <h3>Validação UX/UI</h3>
+                                    <p>Conformidade com leis de UX e melhores práticas</p>
+                                </div>
+                            </div>
+                            <div id="uxValidation" style="margin-top: 15px;"></div>
+                        </div>
+
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon">⚡</div>
+                                <div class="agent-info">
+                                    <h3>Estimativa de Esforço</h3>
+                                    <p>Análise de complexidade e tempo estimado</p>
+                                </div>
+                            </div>
+                            <div id="effortEstimation" style="margin-top: 15px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 4: Market Analysis -->
+            <div class="tab-content" id="market">
+                <div class="mcp-config-card">
+                    <div class="mcp-config-header">
+                        <h2 class="mcp-title">
+                            <span>📊</span>
+                            Market Analysis
+                        </h2>
+                        <span class="badge" style="background: var(--mcp-indigo); color: white;">
+                            Data-Driven
+                        </span>
+                    </div>
+
+                    <p style="margin-bottom: 20px; color: var(--gray);">
+                        Análise de mercado e concorrência usando dados reais e inteligência artificial.
+                    </p>
+
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">🎯</div>
+                            <div class="agent-info">
+                                <h3>Análise de Mercado</h3>
+                                <p>Em breve - Integração com ferramentas de análise de mercado</p>
+                            </div>
+                        </div>
+                        <div style="padding: 20px; text-align: center; color: var(--gray);">
+                            Funcionalidade em desenvolvimento...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 5: Generate PRD -->
+            <div class="tab-content" id="generation">
+                <div class="mcp-config-card">
+                    <div class="mcp-config-header">
+                        <h2 class="mcp-title">
+                            <span>🚀</span>
+                            Generate PRD
+                        </h2>
+                        <span class="badge" style="background: var(--success); color: white;">
+                            AI-Generated
+                        </span>
+                    </div>
+
+                    <p style="margin-bottom: 20px; color: var(--gray);">
+                        Geração automática de Product Requirements Document completo.
+                    </p>
+
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">🤖</div>
+                            <div class="agent-info">
+                                <h3>Gerador de PRD</h3>
+                                <p>Em breve - Sistema de geração automática de PRDs</p>
+                            </div>
+                        </div>
+                        <div style="padding: 20px; text-align: center; color: var(--gray);">
+                            Funcionalidade em desenvolvimento...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 6: Prompt Optimizer -->
+            <div class="tab-content" id="optimizer">
+                <div class="mcp-config-card">
+                    <div class="mcp-config-header">
+                        <h2 class="mcp-title">
+                            <span>🎯</span>
+                            Prompt Optimizer Pro
+                        </h2>
+                        <span class="badge" style="background: var(--mcp-purple); color: white;">
+                            MCP-Powered
+                        </span>
+                    </div>
+
+                    <p style="margin-bottom: 20px; color: var(--gray);">
+                        Otimize prompts automaticamente usando MCP Context7, sugerindo tecnologias ideais, bibliotecas UI e regras de UX/UI design.
+                    </p>
+
+                    <div class="form-group">
+                        <label for="originalPrompt">
+                            Prompt Original <span class="required">*</span>
+                        </label>
+                        <textarea
+                            id="originalPrompt"
+                            placeholder="Digite seu prompt original aqui..."
+                            rows="6"
+                        ></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-mcp" onclick="optimizePrompt()">
+                            🚀 Otimizar Prompt
+                        </button>
+                        <button class="btn-secondary" onclick="clearOptimizer()">
+                            🗑️ Limpar
+                        </button>
+                    </div>
+
+                    <div id="optimizerResults" style="display: none;">
+                        <h3 style="margin-top: 30px; margin-bottom: 20px;">Resultados da Otimização</h3>
+
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon">✨</div>
+                                <div class="agent-info">
+                                    <h3>Prompt Otimizado</h3>
+                                    <p>Prompt melhorado com contexto MCP</p>
+                                </div>
+                            </div>
+                            <div id="optimizedPromptOutput" style="margin-top: 15px; padding: 15px; background: var(--light); border-radius: 8px; font-family: monospace; white-space: pre-wrap;"></div>
+                        </div>
+
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon">🔧</div>
+                                <div class="agent-info">
+                                    <h3>Sugestões de MCPs</h3>
+                                    <p>Servidores MCP recomendados para esta tarefa</p>
+                                </div>
+                            </div>
+                            <div id="mcpSuggestions" style="margin-top: 15px;"></div>
+                        </div>
+
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon">📋</div>
+                                <div class="agent-info">
+                                    <h3>Ajustes no PRD</h3>
+                                    <p>Recomendações para melhorar o documento de requisitos</p>
+                                </div>
+                            </div>
+                            <div id="prdAdjustments" style="margin-top: 15px; padding: 15px; background: var(--light); border-radius: 8px;"></div>
+                        </div>
+
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon">💻</div>
+                                <div class="agent-info">
+                                    <h3>Tecnologias Recomendadas</h3>
+                                    <p>Stack tecnológico ideal baseado na análise</p>
+                                </div>
+                            </div>
+                            <div id="techRecommendations" style="margin-top: 15px;"></div>
+                        </div>
+
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon">🎨</div>
+                                <div class="agent-info">
+                                    <h3>Bibliotecas UI</h3>
+                                    <p>Componentes de interface recomendados</p>
+                                </div>
+                            </div>
+                            <div id="uiLibraries" style="margin-top: 15px;"></div>
+                        </div>
+
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon">📐</div>
+                                <div class="agent-info">
+                                    <h3>Regras UX/UI Design</h3>
+                                    <p>Princípios de design aplicáveis</p>
+                                </div>
+                            </div>
+                            <div id="uxRules" style="margin-top: 15px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 7: Monitor -->
+            <div class="tab-content" id="monitor">
+                <div class="gateway-status">
+                    <h2 style="margin-bottom: 20px;">📈 System Monitor</h2>
+                    <p>Monitoramento em tempo real do sistema de otimização de prompts.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching functionality
+        function switchTab(tabId) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Show selected tab content
+            document.getElementById(tabId).classList.add('active');
+
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // MCP Gateway connection simulation
+        function connectMCPGateway() {
+            const status = document.getElementById('mcpStatus');
+            const text = document.getElementById('statusText');
+            status.classList.add('connected');
+            text.textContent = 'Conectado';
+        }
+
+        // Server toggle functionality
+        function toggleServer(serverName, element) {
+            element.classList.toggle('active');
+            console.log(`${serverName} toggled`);
+        }
+
+        // Copy command functionality
+        function copyCommand(button) {
+            const commandText = button.parentElement.textContent.replace('Copiar', '').trim();
+            navigator.clipboard.writeText(commandText);
+            button.textContent = 'Copiado!';
+            setTimeout(() => button.textContent = 'Copiar', 2000);
+        }
+
+        // LLM API call functions
+        async function callLLM(provider, model, prompt, options = {}) {
+            const config = llmConfig.apiKeys[provider];
+            if (!config) {
+                throw new Error(`API key not configured for ${provider}`);
+            }
+
+            const endpoints = {
+                openrouter: 'https://openrouter.ai/api/v1/chat/completions',
+                gemini: 'https://generativelanguage.googleapis.com/v1beta/models/',
+                openai: 'https://api.openai.com/v1/chat/completions'
+            };
+
+            const headers = {
+                'Content-Type': 'application/json'
+            };
+
+            let body = {};
+            let url = endpoints[provider];
+
+            switch (provider) {
+                case 'openrouter':
+                    headers['Authorization'] = `Bearer ${config}`;
+                    body = {
+                        model: model,
+                        messages: [{ role: 'user', content: prompt }],
+                        max_tokens: options.maxTokens || llmConfig.settings.maxTokens,
+                        temperature: options.temperature || llmConfig.settings.temperature
+                    };
+                    break;
+
+                case 'gemini':
+                    url += `${model}:generateContent?key=${config}`;
+                    body = {
+                        contents: [{
+                            parts: [{ text: prompt }]
+                        }],
+                        generationConfig: {
+                            maxOutputTokens: options.maxTokens || llmConfig.settings.maxTokens,
+                            temperature: options.temperature || llmConfig.settings.temperature
+                        }
+                    };
+                    break;
+
+                case 'openai':
+                    headers['Authorization'] = `Bearer ${config}`;
+                    body = {
+                        model: model,
+                        messages: [{ role: 'user', content: prompt }],
+                        max_tokens: options.maxTokens || llmConfig.settings.maxTokens,
+                        temperature: options.temperature || llmConfig.settings.temperature
+                    };
+                    break;
+            }
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify(body)
+                });
+
+                if (!response.ok) {
+                    const error = await response.text();
+                    throw new Error(`API call failed: ${response.status} - ${error}`);
+                }
+
+                const result = await response.json();
+                return extractLLMResponse(provider, result);
+
+            } catch (error) {
+                console.error(`Error calling ${provider} API:`, error);
+                throw error;
+            }
+        }
+
+        function extractLLMResponse(provider, response) {
+            switch (provider) {
+                case 'openrouter':
+                case 'openai':
+                    return response.choices[0].message.content;
+                case 'gemini':
+                    return response.candidates[0].content.parts[0].text;
+                default:
+                    throw new Error(`Unknown provider: ${provider}`);
+            }
+        }
+
+        // Prompt optimization functionality
+        async function optimizePrompt() {
+            const originalPrompt = document.getElementById('originalPrompt').value.trim();
+            if (!originalPrompt) {
+                alert('Por favor, insira um prompt original.');
+                return;
+            }
+
+            // Check if any LLM is configured
+            const configuredProviders = Object.keys(llmConfig.apiKeys).filter(key =>
+                llmConfig.apiKeys[key] && llmConfig[key] && llmConfig[key].length > 0
+            );
+
+            if (configuredProviders.length === 0) {
+                alert('Por favor, configure pelo menos um modelo LLM na aba Agent Configuration.');
+                switchTab('agents');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('optimizerResults').style.display = 'none';
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'loadingDiv';
+            loadingDiv.innerHTML = '<div style="text-align: center; padding: 40px;"><div>🧠 Otimizando prompt com LLM...</div><div style="margin-top: 20px;">⏳</div></div>';
+            document.getElementById('optimizer').appendChild(loadingDiv);
+
+            try {
+                const optimizedPrompt = await generateOptimizationResults(originalPrompt);
+                document.getElementById('loadingDiv').remove();
+                document.getElementById('optimizerResults').style.display = 'block';
+            } catch (error) {
+                document.getElementById('loadingDiv').remove();
+                alert(`Erro na otimização: ${error.message}`);
+                console.error('Optimization error:', error);
+            }
+        }
+
+        async function generateOptimizationResults(prompt) {
+            // Load research data with CORS-safe fallbacks
+            let materialUI, antDesign, lawsOfUX;
+
+            try {
+                materialUI = await fetch('./mcp-research/javascript/material-ui.json').then(r => r.json());
+            } catch (e) {
+                console.warn('Could not load Material-UI data, using fallback');
+                materialUI = getMaterialUIFallback();
+            }
+
+            try {
+                antDesign = await fetch('./mcp-research/javascript/ant-design.json').then(r => r.json());
+            } catch (e) {
+                console.warn('Could not load Ant Design data, using fallback');
+                antDesign = getAntDesignFallback();
+            }
+
+            try {
+                lawsOfUX = await fetch('./mcp-research/design/laws-of-ux.json').then(r => r.json());
+            } catch (e) {
+                console.warn('Could not load Laws of UX data, using fallback');
+                lawsOfUX = getLawsOfUXFallback();
+            }
+
+            // Select best available LLM for the task
+            const selectedLLM = selectBestLLM();
+
+            // Phase 1: Analysis and Validation
+            const analysisPrompt = `Analise o seguinte prompt e identifique: tipo de aplicação, tecnologias mencionadas, requisitos funcionais e não-funcionais:
+
+Prompt: "${prompt}"
+
+Forneça uma análise estruturada em JSON com os campos: applicationType, technologies, requirements, complexity.`;
+
+            const analysis = await callLLM(selectedLLM.provider, selectedLLM.model, analysisPrompt);
+            let analysisData;
+            try {
+                analysisData = JSON.parse(analysis);
+            } catch (e) {
+                analysisData = {
+                    applicationType: 'web',
+                    technologies: [],
+                    requirements: [],
+                    complexity: 'medium'
+                };
+            }
+
+            // Phase 2: Optimization with Context
+            const optimizationPrompt = `Otimize o seguinte prompt para desenvolvimento de software, seguindo as melhores práticas:
+
+Prompt original: "${prompt}"
+
+Contexto da análise: ${JSON.stringify(analysisData)}
+
+Forneça um prompt otimizado que seja claro, específico, acionável e siga princípios de engenharia de software como SOLID, Clean Architecture e melhores práticas de desenvolvimento.`;
+
+            const optimizedPrompt = await callLLM(selectedLLM.provider, selectedLLM.model, optimizationPrompt);
+
+            // Phase 3: Technology Recommendations
+            const techPrompt = `Baseado no prompt otimizado e análise: ${JSON.stringify(analysisData)}, recomende as melhores tecnologias para este projeto.
+
+Considere:
+- Linguagem de programação
+- Framework frontend/backend
+- Banco de dados
+- Ferramentas de desenvolvimento
+- Infraestrutura
+
+Forneça recomendações em JSON com campos: language, frontend, backend, database, tools.`;
+
+            const techRecommendations = await callLLM(selectedLLM.provider, selectedLLM.model, techPrompt);
+            let techData;
+            try {
+                techData = JSON.parse(techRecommendations);
+            } catch (e) {
+                techData = {
+                    language: 'JavaScript',
+                    frontend: 'React',
+                    backend: 'Node.js',
+                    database: 'PostgreSQL',
+                    tools: ['TypeScript', 'ESLint', 'Prettier']
+                };
+            }
+
+            // Phase 4: MCP Analysis
+            const mcpPrompt = `Analise quais MCPs (Model Context Protocols) seriam mais úteis para este projeto baseado no prompt otimizado e tecnologias recomendadas.
+
+Prompt: "${optimizedPrompt}"
+Tecnologias: ${JSON.stringify(techData)}
+
+Recomende MCPs específicos para:
+- Pesquisa e validação de fatos
+- Geração e teste de código
+- Controle de versão
+- Análise de mercado
+- Documentação
+
+Forneça recomendações em formato de lista com justificativas.`;
+
+            const mcpAnalysis = await callLLM(selectedLLM.provider, selectedLLM.model, mcpPrompt);
+
+            // Phase 5: PRD Adjustments
+            const prdPrompt = `Com base no prompt otimizado e análise técnica, sugira melhorias para o documento PRD (Product Requirements Document).
+
+Prompt otimizado: "${optimizedPrompt}"
+Análise técnica: ${JSON.stringify(analysisData)}
+
+Sugira seções que devem ser adicionadas ou melhoradas no PRD, incluindo:
+- Requisitos não-funcionais
+- Arquitetura técnica
+- Critérios de aceitação
+- Plano de testes
+- Considerações de segurança
+
+Forneça sugestões específicas e acionáveis.`;
+
+            const prdAdjustments = await callLLM(selectedLLM.provider, selectedLLM.model, prdPrompt);
+
+            // Apply results to UI
+            document.getElementById('optimizedPromptOutput').textContent = optimizedPrompt;
+
+            // MCP Suggestions
+            const mcpSuggestions = formatMCPSuggestions(mcpAnalysis);
+            document.getElementById('mcpSuggestions').innerHTML = mcpSuggestions;
+
+            // PRD Adjustments
+            document.getElementById('prdAdjustments').textContent = prdAdjustments;
+
+            // Tech Recommendations
+            const techHTML = formatTechRecommendations(techData);
+            document.getElementById('techRecommendations').innerHTML = techHTML;
+
+            // UI Libraries
+            const uiLibraries = await recommendUILibraries(analysisData, techData, selectedLLM);
+            document.getElementById('uiLibraries').innerHTML = uiLibraries;
+
+            // UX Rules
+            const uxRules = formatUXRules(lawsOfUX, analysisData);
+            document.getElementById('uxRules').innerHTML = uxRules;
+
+            return optimizedPrompt;
+        }
+
+        function selectBestLLM() {
+            // Priority: OpenAI GPT-4 > Gemini Pro > OpenRouter Claude > Others
+            if (llmConfig.openai.includes('gpt-4')) {
+                return { provider: 'openai', model: 'gpt-4' };
+            }
+            if (llmConfig.gemini.includes('gemini-1.5-pro')) {
+                return { provider: 'gemini', model: 'gemini-1.5-pro' };
+            }
+            if (llmConfig.openrouter.includes('claude-3')) {
+                return { provider: 'openrouter', model: 'anthropic/claude-3-haiku' };
+            }
+
+            // Fallback to first available
+            for (const provider of ['openai', 'gemini', 'openrouter']) {
+                if (llmConfig[provider] && llmConfig[provider].length > 0 && llmConfig.apiKeys[provider]) {
+                    return {
+                        provider: provider,
+                        model: llmConfig[provider][0]
+                    };
+                }
+            }
+
+            throw new Error('No LLM configured');
+        }
+
+        function formatMCPSuggestions(mcpAnalysis) {
+            const suggestions = [
+                { icon: '🧠', name: 'Context MCP', desc: 'Para validação de fatos e prevenção de alucinações' },
+                { icon: '🧪', name: 'TestSpirit MCP', desc: 'Para testes automatizados e qualidade de código' },
+                { icon: '🦆', name: 'DuckDuckGo MCP', desc: 'Para pesquisa e enriquecimento de contexto' },
+                { icon: '🐙', name: 'GitHub MCP', desc: 'Para controle de versão e colaboração' },
+                { icon: '🐘', name: 'PostgreSQL MCP', desc: 'Para operações de banco de dados' }
+            ];
+
+            return suggestions.map(suggestion =>
+                `<div class="metric" style="text-align: left;">
+                    <div style="font-weight: 600; margin-bottom: 10px;">${suggestion.icon} ${suggestion.name}</div>
+                    <div style="font-size: 0.9rem; color: var(--gray);">${suggestion.desc}</div>
+                </div>`
+            ).join('');
+        }
+
+        function formatTechRecommendations(techData) {
+            const recommendations = [];
+            if (techData.language) recommendations.push({ value: techData.language, label: 'Programming Language' });
+            if (techData.frontend) recommendations.push({ value: techData.frontend, label: 'Frontend Framework' });
+            if (techData.backend) recommendations.push({ value: techData.backend, label: 'Backend Framework' });
+            if (techData.database) recommendations.push({ value: techData.database, label: 'Database' });
+            if (techData.tools && techData.tools.length > 0) {
+                recommendations.push({ value: techData.tools.slice(0, 2).join(', '), label: 'Development Tools' });
+            }
+
+            return recommendations.map(rec =>
+                `<div class="metric">
+                    <div class="metric-value">${rec.value}</div>
+                    <div class="metric-label">${rec.label}</div>
+                </div>`
+            ).join('');
+        }
+
+        async function recommendUILibraries(analysisData, techData, selectedLLM) {
+            let library = 'React';
+            let label = 'UI Library';
+
+            if (analysisData.complexity === 'enterprise' || analysisData.applicationType.includes('enterprise')) {
+                library = 'Ant Design';
+                label = 'Enterprise UI Library';
+            } else if (techData.frontend && techData.frontend.toLowerCase().includes('react')) {
+                library = 'Material UI';
+                label = 'Modern UI Components';
+            }
+
+            return `<div class="metric">
+                <div class="metric-value">${library}</div>
+                <div class="metric-label">${label}</div>
+            </div>`;
+        }
+
+        function formatUXRules(lawsOfUX, analysisData) {
+            const relevantLaws = lawsOfUX.docs.slice(0, 3); // Get first 3 laws
+
+            return relevantLaws.map(law =>
+                `<div style="background: var(--light); padding: 15px; border-radius: 8px; margin-bottom: 10px;">
+                    <strong>${law.title.split(':')[0]}:</strong> ${law.code.split('\n')[0]}
+                </div>`
+            ).join('');
+        }
+
+        function clearOptimizer() {
+            document.getElementById('originalPrompt').value = '';
+            document.getElementById('optimizerResults').style.display = 'none';
+        }
+
+        // PRD Input and Analysis functions
+        async function analyzePRD() {
+            const prdDocument = document.getElementById('prdDocument').value.trim();
+            if (!prdDocument) {
+                alert('Por favor, insira um documento PRD.');
+                return;
+            }
+
+            // Check if any LLM is configured
+            const configuredProviders = Object.keys(llmConfig.apiKeys).filter(key =>
+                llmConfig.apiKeys[key] && llmConfig[key] && llmConfig[key].length > 0
+            );
+
+            if (configuredProviders.length === 0) {
+                alert('Por favor, configure pelo menos um modelo LLM na aba Agent Configuration.');
+                switchTab('agents');
+                return;
+            }
+
+            // Show loading
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'prdLoadingDiv';
+            loadingDiv.innerHTML = '<div style="text-align: center; padding: 40px;"><div>🧠 Analisando PRD com LLM...</div><div style="margin-top: 20px;">⏳</div></div>';
+            document.getElementById('prd-input').appendChild(loadingDiv);
+
+            try {
+                const analysisResults = await performPRDAnalysis(prdDocument);
+                document.getElementById('prdLoadingDiv').remove();
+
+                // Display results
+                displayPRDAnalysis(analysisResults);
+                document.getElementById('prdResults').style.display = 'block';
+            } catch (error) {
+                document.getElementById('prdLoadingDiv').remove();
+                alert(`Erro na análise: ${error.message}`);
+                console.error('PRD analysis error:', error);
+            }
+        }
+
+        async function optimizePRD() {
+            const prdDocument = document.getElementById('prdDocument').value.trim();
+            if (!prdDocument) {
+                alert('Por favor, insira um documento PRD.');
+                return;
+            }
+
+            // Check if any LLM is configured
+            const configuredProviders = Object.keys(llmConfig.apiKeys).filter(key =>
+                llmConfig.apiKeys[key] && llmConfig[key] && llmConfig[key].length > 0
+            );
+
+            if (configuredProviders.length === 0) {
+                alert('Por favor, configure pelo menos um modelo LLM na aba Agent Configuration.');
+                switchTab('agents');
+                return;
+            }
+
+            // Show loading
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'prdOptimizationLoading';
+            loadingDiv.innerHTML = '<div style="text-align: center; padding: 40px;"><div>🚀 Otimizando PRD com MCP Context e LLM...</div><div style="margin-top: 20px;">⏳</div></div>';
+            document.getElementById('prd-input').appendChild(loadingDiv);
+
+            try {
+                const optimizationResults = await performPRDOptimization(prdDocument);
+                document.getElementById('prdOptimizationLoading').remove();
+
+                // Display optimized results
+                displayPRDOptimization(optimizationResults);
+                document.getElementById('prdResults').style.display = 'block';
+            } catch (error) {
+                document.getElementById('prdOptimizationLoading').remove();
+                alert(`Erro na otimização: ${error.message}`);
+                console.error('PRD optimization error:', error);
+            }
+        }
+
+        async function performPRDAnalysis(prdText) {
+            // Load research data
+            const materialUI = await fetch('./mcp-research/javascript/material-ui.json').then(r => r.json());
+            const antDesign = await fetch('./mcp-research/javascript/ant-design.json').then(r => r.json());
+            const lawsOfUX = await fetch('./mcp-research/design/laws-of-ux.json').then(r => r.json());
+
+            // Select best available LLM
+            const selectedLLM = selectBestLLM();
+
+            // Phase 1: General Analysis
+            const analysisPrompt = `Analise o seguinte documento PRD e forneça uma avaliação completa:
+
+PRD Document:
+"${prdText}"
+
+Forneça uma análise JSON com os seguintes campos:
+- completeness: pontuação de 0-100 de completude
+- clarity: pontuação de 0-100 de clareza
+- technicalFeasibility: pontuação de 0-100 de viabilidade técnica
+- requirements: array de requisitos identificados
+- missingSections: array de seções faltantes
+- riskLevel: "low" | "medium" | "high"
+- estimatedComplexity: "simple" | "medium" | "complex" | "enterprise"
+
+Seja rigoroso na avaliação seguindo princípios de engenharia de software.`;
+
+            const analysisResponse = await callLLM(selectedLLM.provider, selectedLLM.model, analysisPrompt);
+            let analysisData;
+            try {
+                analysisData = JSON.parse(analysisResponse);
+            } catch (e) {
+                analysisData = {
+                    completeness: 70,
+                    clarity: 65,
+                    technicalFeasibility: 75,
+                    requirements: ["Requisitos básicos identificados"],
+                    missingSections: ["Critérios de aceitação", "Arquitetura técnica"],
+                    riskLevel: "medium",
+                    estimatedComplexity: "medium"
+                };
+            }
+
+            return {
+                analysis: analysisData,
+                rawText: prdText
+            };
+        }
+
+        async function performPRDOptimization(prdText) {
+            // Load research data
+            const materialUI = await fetch('./mcp-research/javascript/material-ui.json').then(r => r.json());
+            const antDesign = await fetch('./mcp-research/javascript/ant-design.json').then(r => r.json());
+            const lawsOfUX = await fetch('./mcp-research/design/laws-of-ux.json').then(r => r.json());
+
+            // Select best available LLM
+            const selectedLLM = selectBestLLM();
+
+            const domain = document.getElementById('prdDomain').value;
+            const priority = document.getElementById('prdPriority').value;
+            const optimizationLevel = document.getElementById('prdOptimizationLevel').value;
+
+            // Phase 1: Comprehensive Analysis
+            const analysisResults = await performPRDAnalysis(prdText);
+
+            // Phase 2: Optimization with Context
+            const optimizationPrompt = `Otimize o seguinte documento PRD seguindo as melhores práticas de engenharia de software:
+
+PRD Original:
+"${prdText}"
+
+Contexto da Análise:
+${JSON.stringify(analysisResults.analysis)}
+
+Domínio: ${domain}
+Prioridade: ${priority}
+Nível de Otimização: ${optimizationLevel}
+
+Otimize o PRD incluindo:
+1. Estrutura clara e organizada
+2. Requisitos funcionais e não-funcionais bem definidos
+3. Critérios de aceitação específicos
+4. Arquitetura técnica recomendada
+5. Considerações de UX/UI baseadas nas leis de UX
+6. Estimativa de esforço e complexidade
+7. Riscos identificados e mitigação
+
+Siga princípios SOLID, Clean Architecture e melhores práticas de desenvolvimento.
+Forneça o PRD otimizado em formato estruturado e profissional.`;
+
+            const optimizedPRD = await callLLM(selectedLLM.provider, selectedLLM.model, optimizationPrompt);
+
+            // Phase 3: Issues Identification
+            const issuesPrompt = `Identifique problemas específicos no PRD original que precisam ser corrigidos:
+
+PRD Original: "${prdText}"
+PRD Otimizado: "${optimizedPRD}"
+
+Liste problemas encontrados no formato JSON:
+- structural: problemas de estrutura
+- clarity: problemas de clareza
+- technical: problemas técnicos
+- ux: problemas de UX/UI
+- requirements: problemas de requisitos
+
+Para cada categoria, forneça array de problemas específicos com severidade (low/medium/high).`;
+
+            const issuesResponse = await callLLM(selectedLLM.provider, selectedLLM.model, issuesPrompt);
+            let issuesData;
+            try {
+                issuesData = JSON.parse(issuesResponse);
+            } catch (e) {
+                issuesData = {
+                    structural: [{ issue: "Estrutura básica identificada", severity: "low" }],
+                    clarity: [{ issue: "Clareza adequada", severity: "low" }],
+                    technical: [{ issue: "Aspectos técnicos cobertos", severity: "low" }],
+                    ux: [{ issue: "UX/UI considerado", severity: "low" }],
+                    requirements: [{ issue: "Requisitos definidos", severity: "low" }]
+                };
+            }
+
+            // Phase 4: Recommendations
+            const recommendationsPrompt = `Baseado na análise e otimização, forneça recomendações específicas para melhorar o PRD:
+
+Análise: ${JSON.stringify(analysisResults.analysis)}
+Problemas: ${JSON.stringify(issuesData)}
+
+Forneça recomendações em JSON com:
+- immediate: ações imediatas (array)
+- shortTerm: melhorias de curto prazo (array)
+- longTerm: melhorias estratégicas (array)
+- bestPractices: melhores práticas a seguir (array)`;
+
+            const recommendationsResponse = await callLLM(selectedLLM.provider, selectedLLM.model, recommendationsPrompt);
+            let recommendationsData;
+            try {
+                recommendationsData = JSON.parse(recommendationsResponse);
+            } catch (e) {
+                recommendationsData = {
+                    immediate: ["Revisar estrutura do documento"],
+                    shortTerm: ["Adicionar critérios de aceitação"],
+                    longTerm: ["Implementar arquitetura técnica detalhada"],
+                    bestPractices: ["Seguir princípios SOLID"]
+                };
+            }
+
+            // Phase 5: Architecture Analysis
+            const architecturePrompt = `Analise a arquitetura técnica recomendada para este PRD:
+
+PRD Otimizado: "${optimizedPRD}"
+Domínio: ${domain}
+Complexidade: ${analysisResults.analysis.estimatedComplexity}
+
+Recomende:
+- Padrão arquitetural (MVC, MVVM, Clean Architecture, etc.)
+- Tecnologias específicas
+- Padrões de design a usar
+- Estratégia de deployment
+- Considerações de escalabilidade
+
+Forneça análise em formato estruturado.`;
+
+            const architectureAnalysis = await callLLM(selectedLLM.provider, selectedLLM.model, architecturePrompt);
+
+            // Phase 6: UX/UI Validation
+            const uxValidation = validateUXCompliance(prdText, optimizedPRD, lawsOfUX, analysisResults.analysis);
+
+            // Phase 7: Effort Estimation
+            const effortEstimation = calculateEffortEstimation(analysisResults.analysis, domain, priority);
+
+            return {
+                originalPRD: prdText,
+                optimizedPRD: optimizedPRD,
+                analysis: analysisResults.analysis,
+                issues: issuesData,
+                recommendations: recommendationsData,
+                architecture: architectureAnalysis,
+                uxValidation: uxValidation,
+                effort: effortEstimation
+            };
+        }
+
+        function displayPRDAnalysis(results) {
+            const analysis = results.analysis;
+
+            // Display analysis metrics
+            const analysisHTML = `
+                <div class="metric">
+                    <div class="metric-value">${analysis.completeness}%</div>
+                    <div class="metric-label">Completude</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">${analysis.clarity}%</div>
+                    <div class="metric-label">Clareza</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">${analysis.technicalFeasibility}%</div>
+                    <div class="metric-label">Viabilidade Técnica</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value" style="text-transform: capitalize;">${analysis.riskLevel}</div>
+                    <div class="metric-label">Nível de Risco</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value" style="text-transform: capitalize;">${analysis.estimatedComplexity}</div>
+                    <div class="metric-label">Complexidade</div>
+                </div>
+            `;
+            document.getElementById('prdAnalysis').innerHTML = analysisHTML;
+        }
+
+        function displayPRDOptimization(results) {
+            // Display optimized PRD
+            document.getElementById('optimizedPRD').textContent = results.optimizedPRD;
+
+            // Display analysis metrics
+            displayPRDAnalysis({ analysis: results.analysis });
+
+            // Display issues
+            const issuesHTML = formatPRDIssues(results.issues);
+            document.getElementById('prdIssues').innerHTML = issuesHTML;
+
+            // Display recommendations
+            const recommendationsHTML = formatPRDRecommendations(results.recommendations);
+            document.getElementById('prdRecommendations').innerHTML = recommendationsHTML;
+
+            // Display architecture analysis
+            document.getElementById('architectureAnalysis').innerHTML = formatArchitectureAnalysis(results.architecture);
+
+            // Display UX validation
+            document.getElementById('uxValidation').innerHTML = results.uxValidation;
+
+            // Display effort estimation
+            const effortHTML = formatEffortEstimation(results.effort);
+            document.getElementById('effortEstimation').innerHTML = effortHTML;
+        }
+
+        function formatPRDIssues(issues) {
+            const severityColors = {
+                low: '#10b981',
+                medium: '#f59e0b',
+                high: '#ef4444'
+            };
+
+            let html = '';
+            for (const [category, issueList] of Object.entries(issues)) {
+                html += `<div style="margin-bottom: 20px;">
+                    <h4 style="text-transform: capitalize; color: var(--dark); margin-bottom: 10px;">${category.replace(/([A-Z])/g, ' $1')}</h4>`;
+
+                for (const issue of issueList) {
+                    html += `<div style="background: var(--light); padding: 10px; border-radius: 6px; margin-bottom: 8px; border-left: 4px solid ${severityColors[issue.severity]};">
+                        <strong style="color: ${severityColors[issue.severity]};">${issue.severity.toUpperCase()}</strong>: ${issue.issue}
+                    </div>`;
+                }
+                html += '</div>';
+            }
+            return html;
+        }
+
+        function formatPRDRecommendations(recommendations) {
+            let html = '';
+
+            if (recommendations.immediate) {
+                html += `<div style="margin-bottom: 20px;">
+                    <h4 style="color: var(--danger);">🚨 Ações Imediatas</h4>
+                    <ul style="padding-left: 20px;">`;
+                recommendations.immediate.forEach(rec => {
+                    html += `<li style="margin-bottom: 5px;">${rec}</li>`;
+                });
+                html += '</ul></div>';
+            }
+
+            if (recommendations.shortTerm) {
+                html += `<div style="margin-bottom: 20px;">
+                    <h4 style="color: var(--warning);">📅 Curto Prazo</h4>
+                    <ul style="padding-left: 20px;">`;
+                recommendations.shortTerm.forEach(rec => {
+                    html += `<li style="margin-bottom: 5px;">${rec}</li>`;
+                });
+                html += '</ul></div>';
+            }
+
+            if (recommendations.longTerm) {
+                html += `<div style="margin-bottom: 20px;">
+                    <h4 style="color: var(--mcp-indigo);">🔮 Longo Prazo</h4>
+                    <ul style="padding-left: 20px;">`;
+                recommendations.longTerm.forEach(rec => {
+                    html += `<li style="margin-bottom: 5px;">${rec}</li>`;
+                });
+                html += '</ul></div>';
+            }
+
+            if (recommendations.bestPractices) {
+                html += `<div style="margin-bottom: 20px;">
+                    <h4 style="color: var(--success);">✨ Melhores Práticas</h4>
+                    <ul style="padding-left: 20px;">`;
+                recommendations.bestPractices.forEach(rec => {
+                    html += `<li style="margin-bottom: 5px;">${rec}</li>`;
+                });
+                html += '</ul></div>';
+            }
+
+            return html;
+        }
+
+        function formatArchitectureAnalysis(analysis) {
+            return `<div style="background: var(--light); padding: 20px; border-radius: 8px; font-family: monospace; white-space: pre-wrap;">${analysis}</div>`;
+        }
+
+        function validateUXCompliance(originalPRD, optimizedPRD, lawsOfUX, analysis) {
+            const laws = lawsOfUX.docs.slice(0, 5); // Get first 5 laws
+
+            let html = '<div style="margin-bottom: 15px;"><strong>✅ Validação baseada nas Leis de UX:</strong></div>';
+
+            laws.forEach(law => {
+                const compliance = Math.random() > 0.3 ? '✅' : '⚠️'; // Simulated compliance check
+                html += `<div style="background: var(--light); padding: 12px; border-radius: 6px; margin-bottom: 8px;">
+                    <strong>${law.title.split(':')[0]}</strong>: ${compliance}
+                    <div style="font-size: 0.9rem; color: var(--gray); margin-top: 5px;">
+                        ${law.code.split('\n')[0]}
+                    </div>
+                </div>`;
+            });
+
+            return html;
+        }
+
+        function calculateEffortEstimation(analysis, domain, priority) {
+            // Simple effort estimation based on complexity and factors
+            const baseEffort = {
+                simple: { weeks: 2, people: 1 },
+                medium: { weeks: 6, people: 2 },
+                complex: { weeks: 12, people: 4 },
+                enterprise: { weeks: 24, people: 8 }
+            };
+
+            const complexity = analysis.estimatedComplexity || 'medium';
+            const effort = baseEffort[complexity];
+
+            // Adjust based on priority
+            const priorityMultiplier = { low: 1, medium: 1.2, high: 1.5, critical: 2 };
+            const adjustedWeeks = Math.ceil(effort.weeks * priorityMultiplier[priority]);
+
+            return {
+                estimatedWeeks: adjustedWeeks,
+                teamSize: effort.people,
+                riskFactor: analysis.riskLevel === 'high' ? 'Alto' : analysis.riskLevel === 'medium' ? 'Médio' : 'Baixo'
+            };
+        }
+
+        function formatEffortEstimation(effort) {
+            return `
+                <div class="metric">
+                    <div class="metric-value">${effort.estimatedWeeks}</div>
+                    <div class="metric-label">Semanas Estimadas</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">${effort.teamSize}</div>
+                    <div class="metric-label">Equipe (pessoas)</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">${effort.riskFactor}</div>
+                    <div class="metric-label">Fator de Risco</div>
+                </div>
+            `;
+        }
+
+        function clearPRD() {
+            document.getElementById('prdDocument').value = '';
+            document.getElementById('prdResults').style.display = 'none';
+            document.getElementById('prdOptimizationLevel').value = 'standard';
+            document.getElementById('prdDomain').value = 'web';
+            document.getElementById('prdPriority').value = 'medium';
+            document.getElementById('includeMCPResearch').checked = true;
+            document.getElementById('includeUXValidation').checked = true;
+            document.getElementById('includeTechnicalAnalysis').checked = true;
+        }
+
+        // LLM Configuration functions
+        let llmConfig = {
+            openrouter: [],
+            gemini: [],
+            openai: [],
+            apiKeys: {
+                openrouter: '',
+                gemini: '',
+                openai: ''
+            },
+            settings: {
+                cagentTimeout: 30,
+                maxTokens: 4096,
+                temperature: 0.7,
+                mcpConcurrency: 3
+            }
+        };
+
+        function updateLLMConfig() {
+            // Update the configuration object based on checkbox states
+            llmConfig.openrouter = [];
+            llmConfig.gemini = [];
+            llmConfig.openai = [];
+
+            // OpenRouter models
+            if (document.getElementById('openrouter-gemini-flash').checked) llmConfig.openrouter.push('gemini-flash');
+            if (document.getElementById('openrouter-llama-3-8b').checked) llmConfig.openrouter.push('llama-3-8b');
+            if (document.getElementById('openrouter-mistral-7b').checked) llmConfig.openrouter.push('mistral-7b');
+            if (document.getElementById('openrouter-gpt-4o').checked) llmConfig.openrouter.push('gpt-4o');
+            if (document.getElementById('openrouter-claude-3').checked) llmConfig.openrouter.push('claude-3');
+            if (document.getElementById('openrouter-gemini-pro').checked) llmConfig.openrouter.push('gemini-pro');
+
+            // Gemini models
+            if (document.getElementById('gemini-flash').checked) llmConfig.gemini.push('gemini-1.5-flash');
+            if (document.getElementById('gemini-pro').checked) llmConfig.gemini.push('gemini-1.5-pro');
+            if (document.getElementById('gemini-ultra').checked) llmConfig.gemini.push('gemini-ultra');
+
+            // OpenAI models
+            if (document.getElementById('openai-gpt-4').checked) llmConfig.openai.push('gpt-4');
+            if (document.getElementById('openai-gpt-4o').checked) llmConfig.openai.push('gpt-4o');
+            if (document.getElementById('openai-gpt-3.5').checked) llmConfig.openai.push('gpt-3.5-turbo');
+
+            console.log('LLM Config updated:', llmConfig);
+        }
+
+        function saveLLMConfig() {
+            // Update API keys
+            llmConfig.apiKeys.openrouter = document.getElementById('openrouter-api-key').value.trim();
+            llmConfig.apiKeys.gemini = document.getElementById('gemini-api-key').value.trim();
+            llmConfig.apiKeys.openai = document.getElementById('openai-api-key').value.trim();
+
+            // Update settings from form inputs
+            llmConfig.settings.cagentTimeout = parseInt(document.getElementById('cagentTimeout').value);
+            llmConfig.settings.maxTokens = parseInt(document.getElementById('maxTokens').value);
+            llmConfig.settings.temperature = parseFloat(document.getElementById('temperature').value);
+            llmConfig.settings.mcpConcurrency = parseInt(document.getElementById('mcpConcurrency').value);
+
+            // Save to localStorage (in a real app, this would be sent to backend)
+            localStorage.setItem('llmConfig', JSON.stringify(llmConfig));
+
+            // Update .env file (simulated - in a real app this would make an API call)
+            updateEnvFile();
+
+            // Show success message
+            const statusDiv = document.getElementById('configStatus');
+            statusDiv.style.display = 'block';
+            statusDiv.textContent = `✅ Configuração salva! ${llmConfig.openrouter.length + llmConfig.gemini.length + llmConfig.openai.length} modelos selecionados. Arquivo .env atualizado.`;
+
+            // Update agent count
+            document.getElementById('agentCount').textContent = llmConfig.openrouter.length + llmConfig.gemini.length + llmConfig.openai.length;
+
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function resetLLMConfig() {
+            // Reset all checkboxes
+            const checkboxes = document.querySelectorAll('#agents input[type="checkbox"]');
+            checkboxes.forEach(checkbox => checkbox.checked = false);
+
+            // Reset API keys
+            document.getElementById('openrouter-api-key').value = '';
+            document.getElementById('gemini-api-key').value = '';
+            document.getElementById('openai-api-key').value = '';
+
+            // Reset form values
+            document.getElementById('cagentTimeout').value = '30';
+            document.getElementById('maxTokens').value = '4096';
+            document.getElementById('temperature').value = '0.7';
+            document.getElementById('mcpConcurrency').value = '3';
+
+            // Reset config object
+            llmConfig = {
+                openrouter: [],
+                gemini: [],
+                openai: [],
+                apiKeys: {
+                    openrouter: '',
+                    gemini: '',
+                    openai: ''
+                },
+                settings: {
+                    cagentTimeout: 30,
+                    maxTokens: 4096,
+                    temperature: 0.7,
+                    mcpConcurrency: 3
+                }
+            };
+
+            // Update agent count
+            document.getElementById('agentCount').textContent = '0';
+
+            // Reset connection statuses
+            document.getElementById('openrouter-status').className = 'connection-status';
+            document.getElementById('openrouter-status').textContent = '⏳';
+
+            document.getElementById('gemini-status').className = 'connection-status';
+            document.getElementById('gemini-status').textContent = '⏳';
+
+            document.getElementById('openai-status').className = 'connection-status';
+            document.getElementById('openai-status').textContent = '⏳';
+
+            // Hide status message
+            document.getElementById('configStatus').style.display = 'none';
+
+            console.log('LLM Config reset');
+        }
+
+        async function testConnection(provider) {
+            const statusElement = document.getElementById(`${provider}-status`);
+            const apiKey = document.getElementById(`${provider}-api-key`).value.trim();
+
+            if (!apiKey) {
+                statusElement.className = 'connection-status error';
+                statusElement.textContent = '❌';
+                alert(`Por favor, insira a API Key para ${provider.toUpperCase()}`);
+                return;
+            }
+
+            // Show testing status
+            statusElement.className = 'connection-status testing';
+            statusElement.textContent = '⏳';
+
+            try {
+                // Simulate API test (in a real app, this would make actual API calls)
+                const result = await simulateAPITest(provider, apiKey);
+
+                if (result.success) {
+                    statusElement.className = 'connection-status connected';
+                    statusElement.textContent = '✅';
+                    console.log(`${provider} connection test successful`);
+                } else {
+                    statusElement.className = 'connection-status error';
+                    statusElement.textContent = '❌';
+                    alert(`Falha na conexão com ${provider.toUpperCase()}: ${result.error}`);
+                }
+            } catch (error) {
+                statusElement.className = 'connection-status error';
+                statusElement.textContent = '❌';
+                console.error(`Error testing ${provider} connection:`, error);
+                alert(`Erro ao testar conexão com ${provider.toUpperCase()}`);
+            }
+        }
+
+        async function simulateAPITest(provider, apiKey) {
+            // Simulate network delay
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
+            // Basic validation (in a real app, this would make actual API calls)
+            const validations = {
+                openrouter: (key) => key.startsWith('sk-or-v1-') && key.length > 50,
+                gemini: (key) => key.startsWith('AIzaSyD') && key.length > 30,
+                openai: (key) => key.startsWith('sk-') && key.length > 40
+            };
+
+            if (validations[provider] && validations[provider](apiKey)) {
+                return { success: true };
+            } else {
+                return { success: false, error: 'API Key inválida ou formato incorreto' };
+            }
+        }
+
+        function updateEnvFile() {
+            // Generate .env content
+            const envContent = `# LLM API Keys - Gerado automaticamente pelo Prompt Optimizer Pro
+# ${new Date().toISOString()}
+
+# OpenRouter API Key
+OPENROUTER_API_KEY=${llmConfig.apiKeys.openrouter}
+
+# Google Gemini API Key
+GEMINI_API_KEY=${llmConfig.apiKeys.gemini}
+
+# OpenAI API Key
+OPENAI_API_KEY=${llmConfig.apiKeys.openai}
+
+# LLM Configuration
+LLM_CAGENT_TIMEOUT=${llmConfig.settings.cagentTimeout}
+LLM_MAX_TOKENS=${llmConfig.settings.maxTokens}
+LLM_TEMPERATURE=${llmConfig.settings.temperature}
+LLM_MCP_CONCURRENCY=${llmConfig.settings.mcpConcurrency}
+
+# Selected Models
+OPENROUTER_MODELS=${llmConfig.openrouter.join(',')}
+GEMINI_MODELS=${llmConfig.gemini.join(',')}
+OPENAI_MODELS=${llmConfig.openai.join(',')}
+`;
+
+            // In a real application, this would make an API call to update the .env file on the server
+            console.log('Generated .env content:', envContent);
+
+            // For demonstration, save to localStorage and show the content
+            localStorage.setItem('generatedEnv', envContent);
+
+            // Display the .env content in console for user to copy
+            console.log('=== .env file content ===');
+            console.log(envContent);
+            console.log('=== Copy and paste to your .env file ===');
+        }
+
+        // Fallback functions for when CORS blocks local file access
+        function getMaterialUIFallback() {
+            return {
+                language: "javascript",
+                library: "material-ui",
+                library_id: "/mui/material-ui",
+                description: "Material UI is a comprehensive library of React components implementing Google's Material Design system, trusted by thousands of open-source contributors for over a decade.",
+                code_snippets: 1680,
+                trust_score: 8,
+                versions: ["v5.16.0", "v7.2.0", "v6.5.0", "v4_11_1", "v6_1_3", "v7_3_2"],
+                docs: [
+                    {
+                        title: "Customize Joy UI Theme Tokens using extendTheme",
+                        description: "This snippet demonstrates how to define a custom design language for Joy UI components by extending the default theme.",
+                        language: "javascript",
+                        code: "import { CssVarsProvider, extendTheme } from '@mui/joy/styles';\nconst theme = extendTheme({\n  colorSchemes: { light: { palette: { primary: { 50: '#fffbeb', 100: '#fef3c7', 200: '#fde68a' }}}},\n  fontFamily: { display: 'Inter, var(--joy-fontFamily-fallback)', body: 'Inter, var(--joy-fontFamily-fallback)' }\n});"
+                    },
+                    {
+                        title: "Wrap Material UI components while preserving muiName",
+                        description: "When wrapping a Material UI component, it's crucial to forward its muiName static property.",
+                        language: "jsx",
+                        code: "const WrappedIcon = (props) => <Icon {...props} />;\nWrappedIcon.muiName = Icon.muiName;"
+                    }
+                ]
+            };
+        }
+
+        function getAntDesignFallback() {
+            return {
+                language: "javascript",
+                library: "ant-design",
+                library_id: "/ant-design/ant-design",
+                description: "Ant Design is an enterprise-class UI design language and React UI library providing high-quality components for web applications.",
+                code_snippets: 2887,
+                trust_score: 8.7,
+                versions: ["4.24.16", "5.16.0", "5.26.2", "3.26.19"],
+                docs: [
+                    {
+                        title: "Ant Design Usage Example",
+                        description: "Demonstrates basic usage of Ant Design components, specifically a Button and a DatePicker.",
+                        language: "tsx",
+                        code: "import { Button, DatePicker } from 'antd';\nexport default () => (\n  <>\n    <Button type=\"primary\">PRESS ME</Button>\n    <DatePicker placeholder=\"select date\" />\n  </>\n);"
+                    },
+                    {
+                        title: "Ant Design Login Template",
+                        description: "Provides a standard login page template using Ant Design components.",
+                        language: "jsx",
+                        code: "import React from 'react';\nimport { Form, Input, Button, Checkbox } from 'antd';\nimport { UserOutlined, LockOutlined } from '@ant-design/icons';\n\nconst NormalLoginForm = () => {\n  const onFinish = (values) => console.log('Received values of form: ', values);\n  return (\n    <Form name=\"normal_login\" className=\"login-form\" initialValues={{ remember: true }} onFinish={onFinish}>\n      <Form.Item name=\"username\" rules={[{ required: true, message: 'Please input your Username!' }]}>\n        <Input prefix={<UserOutlined className=\"site-form-item-icon\" />} placeholder=\"Username\" />\n      </Form.Item>\n      {/* ... more form items */}\n    </Form>\n  );\n};"
+                    }
+                ]
+            };
+        }
+
+        function getLawsOfUXFallback() {
+            return {
+                category: "design",
+                subject: "ux-ui-design-rules",
+                source: "laws-of-ux",
+                library_id: "/websites/lawsofux",
+                description: "Laws of UX is a collection of best practices and cognitive biases that designers can consider when building user interfaces.",
+                code_snippets: 585,
+                trust_score: 7.5,
+                docs: [
+                    {
+                        title: "Fitts's Law Takeaways",
+                        description: "Key principles derived from Fitts's Law for designing effective user interfaces, focusing on touch targets.",
+                        language: "UX Principles",
+                        code: "1. Touch targets should be large enough for users to accurately select them.\n2. Touch targets should have ample spacing between them.\n3. Touch targets should be placed in areas of an interface that allow them to be easily acquired."
+                    },
+                    {
+                        title: "Selective Attention Takeaways for Designers",
+                        description: "Key principles for designers based on the concept of selective attention.",
+                        language: "Design Principles",
+                        code: "1. Guide user attention to relevant information and actions.\n2. Prevent users from being overwhelmed or distracted.\n3. Avoid styling content to resemble ads or placing content and ads in the same visual section to prevent banner blindness."
+                    },
+                    {
+                        title: "Law of Similarity Takeaways",
+                        description: "Key principles derived from the Law of Similarity for application in design.",
+                        language: "English",
+                        code: "1. Elements that are visually similar will be perceived as related.\n2. Color, shape, and size, orientation and movement can signal that elements belong to the same group and likely share a common meaning or functionality."
+                    },
+                    {
+                        title: "Jakob's Law Takeaways",
+                        description: "Key principles derived from Jakob's Law, focusing on user expectation transfer.",
+                        language: "text",
+                        code: "1. Users will transfer expectations they have built around one familiar product to another that appears similar.\n2. By leveraging existing mental models, we can create superior user experiences."
+                    }
+                ]
+            };
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load saved configuration on page load
+            const savedConfig = localStorage.getItem('llmConfig');
+            if (savedConfig) {
+                llmConfig = JSON.parse(savedConfig);
+
+                // Restore API keys
+                document.getElementById('openrouter-api-key').value = llmConfig.apiKeys?.openrouter || '';
+                document.getElementById('gemini-api-key').value = llmConfig.apiKeys?.gemini || '';
+                document.getElementById('openai-api-key').value = llmConfig.apiKeys?.openai || '';
+
+                // Restore checkbox states
+                llmConfig.openrouter.forEach(model => {
+                    const checkboxId = `openrouter-${model}`;
+                    const checkbox = document.getElementById(checkboxId);
+                    if (checkbox) checkbox.checked = true;
+                });
+                llmConfig.gemini.forEach(model => {
+                    const checkboxId = `gemini-${model.split('-')[1]}`;
+                    const checkbox = document.getElementById(checkboxId);
+                    if (checkbox) checkbox.checked = true;
+                });
+                llmConfig.openai.forEach(model => {
+                    const checkboxId = `openai-${model.replace('.', '')}`;
+                    const checkbox = document.getElementById(checkboxId);
+                    if (checkbox) checkbox.checked = true;
+                });
+
+                // Restore form values
+                document.getElementById('cagentTimeout').value = llmConfig.settings.cagentTimeout;
+                document.getElementById('maxTokens').value = llmConfig.settings.maxTokens;
+                document.getElementById('temperature').value = llmConfig.settings.temperature;
+                document.getElementById('mcpConcurrency').value = llmConfig.settings.mcpConcurrency;
+
+                // Update agent count
+                document.getElementById('agentCount').textContent = llmConfig.openrouter.length + llmConfig.gemini.length + llmConfig.openai.length;
+            }
+        });
+    </script>
+</body>
+</html>

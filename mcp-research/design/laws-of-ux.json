@@ -1,0 +1,83 @@
+{
+  "category": "design",
+  "subject": "ux-ui-design-rules",
+  "source": "laws-of-ux",
+  "library_id": "/websites/lawsofux",
+  "description": "Laws of UX is a collection of best practices and cognitive biases that designers can consider when building user interfaces.",
+  "code_snippets": 585,
+  "trust_score": 7.5,
+  "docs": [
+    {
+      "title": "Fitts's Law Takeaways",
+      "description": "Key principles derived from Fitts's Law for designing effective user interfaces, focusing on touch targets.",
+      "language": "UX Principles",
+      "code": "1. Touch targets should be large enough for users to accurately select them.\n2. Touch targets should have ample spacing between them.\n3. Touch targets should be placed in areas of an interface that allow them to be easily acquired."
+    },
+    {
+      "title": "Selective Attention Takeaways for Designers",
+      "description": "Key principles for designers based on the concept of selective attention. This includes guiding user focus, avoiding information overload, and preventing users from ignoring important content due to ad-like styling or simultaneous interface changes.",
+      "language": "Design Principles",
+      "code": "1. Guide user attention to relevant information and actions.\n2. Prevent users from being overwhelmed or distracted.\n3. Avoid styling content to resemble ads or placing content and ads in the same visual section to prevent banner blindness.\n4. Analyze designs for competing changes that may divert attention and cause change blindness."
+    },
+    {
+      "title": "Chunking Takeaways",
+      "description": "Key principles of chunking in UX design, focusing on content scannability, visual grouping, hierarchy, and understanding relationships.",
+      "language": "text",
+      "code": "1. Chunking enables users to easily scan content. It allows them to easily identify the information that aligns with their goals and process that information to achieve their goals more quickly.\n2. Structuring content into visually distinct groups with a clear hierarchy enables designers to align information with how people evaluate and process digital content.\n3. Chunking can be used to help users understand underlying relationships by grouping content into distinctive modules, applying rules to separate content, and providing hierarchy."
+    },
+    {
+      "title": "Law of Similarity Takeaways",
+      "description": "Key principles derived from the Law of Similarity for application in design. These points highlight how visual cues like color, shape, and size influence user perception of related elements.",
+      "language": "English",
+      "code": "1. Elements that are visually similar will be perceived as related.\n2. Color, shape, and size, orientation and movement can signal that elements belong to the same group and likely share a common meaning or functionality.\n3. Ensure that links and navigation systems are visually differentiated from normal text elements."
+    },
+    {
+      "title": "Common Region Design Principles",
+      "description": "This section outlines key takeaways for applying the Law of Common Region in design. It emphasizes how borders, backgrounds, and clear boundaries help users understand relationships between elements.",
+      "language": "APIDOC",
+      "code": "Law of Common Region:\n  Takeaways:\n    1. Creates clear structure and helps users understand element relationships.\n    2. Adding a border around elements is an easy way to create common region.\n    3. Common region can also be created by defining a background behind elements."
+    },
+    {
+      "title": "Jakob's Law Takeaways",
+      "description": "Key principles derived from Jakob's Law, focusing on user expectation transfer, leveraging mental models, and managing change to maintain user experience.",
+      "language": "text",
+      "code": "1. Users will transfer expectations they have built around one familiar product to another that appears similar.\n2. By leveraging existing mental models, we can create superior user experiences in which the users can focus on their tasks rather than on learning new models.\n3. When making changes, minimize discord by empowering users to continue using a familiar version for a limited time."
+    },
+    {
+      "title": "Peak-End Rule Takeaways",
+      "description": "Key principles for applying the Peak-End Rule in user experience design. These takeaways guide designers to focus on critical moments in the user journey.",
+      "language": "UX Principles",
+      "code": "1. Pay close attention to the most intense points and the final moments (the \"end\") of the user journey.\n2. Identify the moments when your product is most helpful, valuable, or entertaining and design to delight the end user.\n3. Remember that people recall negative experiences more vividly than positive ones."
+    },
+    {
+      "title": "Tesler's Law Takeaways",
+      "description": "Key principles derived from Tesler's Law, focusing on managing complexity in system design and user interaction.",
+      "language": "APIDOC",
+      "code": "Tesler's Law Takeaways:\n  1. Core Complexity: Every process has inherent complexity that must be handled by either the system or the user.\n  2. Minimize User Burden: Design systems to absorb as much complexity as possible, reducing the load on users.\n  3. User Behavior: Design for real users, acknowledging that they may not always behave rationally.\n  4. Accessible Guidance: Provide contextual help (e.g., tooltips) to assist users regardless of their chosen path."
+    },
+    {
+      "title": "Zeigarnik Effect Takeaways for UX",
+      "description": "Key principles derived from the Zeigarnik Effect for improving user experience. These points guide designers in leveraging the psychological phenomenon to enhance user engagement and motivation.",
+      "language": "APIDOC",
+      "code": "ZeigarnikEffectUXPrinciples:\n  - title: Invite Content Discovery\n    description: Provide clear signifiers of additional content to encourage exploration.\n  - title: Motivate Task Completion\n    description: Implement artificial progress indicators to boost user motivation.\n  - title: Indicate Progress Clearly\n    description: Ensure clear visual cues of progress to keep users engaged and driven to complete tasks."
+    },
+    {
+      "title": "Cognitive Load Theory Principles",
+      "description": "Key takeaways regarding cognitive load, including how information overload affects users and the distinction between intrinsic and extraneous cognitive load.",
+      "language": "APIDOC",
+      "code": "Cognitive Load Principles:\n  1. Information Overload:\n    - Description: When incoming information exceeds available mental capacity, users struggle, tasks become difficult, details are missed, and users feel overwhelmed.\n  2. Intrinsic Cognitive Load:\n    - Description: The mental effort required by users to hold information relevant to their goal, absorb new information, and track their goals.\n  3. Extraneous Cognitive Load:\n    - Description: Mental processing that consumes resources but does not aid in understanding interface content (e.g., distracting or unnecessary design elements)."
+    },
+    {
+      "title": "Mental Model Definition and Takeaways",
+      "description": "Defines a mental model as a compressed representation of a system and outlines key takeaways for UX design, focusing on matching designs to user expectations and reducing the gap between designer and user understanding.",
+      "language": "APIDOC",
+      "code": "Mental Model:\n  Definition: A compressed model based on what we think we know about a system and how it works.\n  Related Concept: Jakob's Law\n\nTakeaways:\n  1. Users form working models of systems and apply them to new, similar situations.\n  2. Match designs to users' mental models to improve experience and knowledge transfer.\n  3. Good UX is achieved when product/service design aligns with user mental models (e.g., e-commerce patterns).\n  4. Shrinking the gap between designer and user mental models is a challenge addressed by user research methods (interviews, personas, journey maps, empathy maps)."
+    },
+    {
+      "title": "Key Takeaways from Postel's Law",
+      "description": "Summarizes the practical applications and design considerations derived from Postel's Law for creating resilient and user-friendly systems.",
+      "language": "APIDOC",
+      "code": "Takeaways:\n  1. Empathy and Flexibility: Be empathetic, flexible, and tolerant of user actions and input.\n  2. Anticipate Variability: Anticipate diverse inputs, access methods, and user capabilities.\n  3. Design for Resilience: Plan for a wide range of scenarios to enhance system resilience.\n  4. Input Handling: Accept variable user input, translate it to meet requirements, define boundaries, and provide clear feedback."
+    }
+  ]
+}
