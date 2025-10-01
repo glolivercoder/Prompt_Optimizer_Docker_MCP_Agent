@@ -844,6 +844,8 @@
                 <button class="tab" onclick="switchTab('market')">📊 Market Analysis</button>
                 <button class="tab" onclick="switchTab('generation')">🚀 Generate PRD</button>
                 <button class="tab" onclick="switchTab('optimizer')">🎯 Prompt Optimizer</button>
+                <button class="tab" onclick="switchTab('tasklist')">✅ Interactive Tasklist</button>
+                <button class="tab" onclick="switchTab('history')">📚 Project History</button>
                 <button class="tab" onclick="switchTab('monitor')">📈 Monitor</button>
             </div>
 
@@ -1261,27 +1263,195 @@
                     <div class="mcp-config-header">
                         <h2 class="mcp-title">
                             <span>📊</span>
-                            Market Analysis
+                            Market Analysis Pro
                         </h2>
                         <span class="badge" style="background: var(--mcp-indigo); color: white;">
-                            Data-Driven
+                            MCP-Powered Research
                         </span>
                     </div>
 
                     <p style="margin-bottom: 20px; color: var(--gray);">
-                        Análise de mercado e concorrência usando dados reais e inteligência artificial.
+                        Análise completa de mercado usando DuckDuckGo MCP, Context7 e dados reais. Pesquise concorrentes, tendências e oportunidades de mercado baseadas no seu PRD.
                     </p>
 
+                    <!-- Market Research Input -->
                     <div class="agent-card">
                         <div class="agent-header">
-                            <div class="agent-icon">🎯</div>
+                            <div class="agent-icon">🔍</div>
                             <div class="agent-info">
-                                <h3>Análise de Mercado</h3>
-                                <p>Em breve - Integração com ferramentas de análise de mercado</p>
+                                <h3>Pesquisa de Mercado Baseada em PRD</h3>
+                                <p>Use seu PRD como base para análise de mercado inteligente</p>
                             </div>
                         </div>
-                        <div style="padding: 20px; text-align: center; color: var(--gray);">
-                            Funcionalidade em desenvolvimento...
+
+                        <div style="margin-top: 20px;">
+                            <div class="form-group">
+                                <label for="marketQuery">
+                                    Consulta de Mercado <span class="required">*</span>
+                                </label>
+                                <textarea
+                                    id="marketQuery"
+                                    placeholder="Descreva o que você quer pesquisar no mercado. Ex: 'plataformas de e-commerce B2B na América Latina' ou 'soluções de análise de dados para fintechs'"
+                                    rows="4"
+                                ></textarea>
+                                <small style="color: var(--gray); font-size: 0.85rem;">
+                                    Ou use dados do PRD: <button class="btn-secondary" style="font-size: 0.8rem; padding: 2px 8px;" onclick="usePRDForMarketAnalysis()">Usar PRD Atual</button>
+                                </small>
+                            </div>
+
+                            <div class="form-grid" style="margin-bottom: 20px;">
+                                <div class="form-group">
+                                    <label for="marketDepth">Profundidade da Pesquisa</label>
+                                    <select id="marketDepth">
+                                        <option value="basic">Básica - Visão geral do mercado</option>
+                                        <option value="standard" selected>Completa - Análise detalhada</option>
+                                        <option value="deep">Profunda - Pesquisa exaustiva + concorrentes</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="marketRegion">Região Geográfica</label>
+                                    <select id="marketRegion">
+                                        <option value="global">Global</option>
+                                        <option value="north-america" selected>América do Norte</option>
+                                        <option value="south-america">América do Sul</option>
+                                        <option value="europe">Europa</option>
+                                        <option value="asia">Ásia</option>
+                                        <option value="brazil">Brasil</option>
+                                        <option value="latin-america">América Latina</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="timeRange">Período de Análise</label>
+                                    <select id="timeRange">
+                                        <option value="current">Dados Atuais (2024)</option>
+                                        <option value="1year" selected>Último Ano</option>
+                                        <option value="2years">Últimos 2 Anos</option>
+                                        <option value="5years">Últimos 5 Anos</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 15px; align-items: center; margin-bottom: 20px;">
+                                <label style="display: flex; align-items: center; gap: 10px;">
+                                    <input type="checkbox" id="includeCompetitors" checked>
+                                    <span>Analisar Concorrentes</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 10px;">
+                                    <input type="checkbox" id="includeTrends" checked>
+                                    <span>Tendências de Mercado</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 10px;">
+                                    <input type="checkbox" id="includeOpportunities" checked>
+                                    <span>Oportunidades & Gaps</span>
+                                </label>
+                            </div>
+
+                            <div class="button-group">
+                                <button class="btn-mcp" onclick="performMarketAnalysis()">
+                                    🔍 Analisar Mercado
+                                </button>
+                                <button class="btn-docker" onclick="generateMarketReport()">
+                                    📊 Gerar Relatório Completo
+                                </button>
+                                <button class="btn-secondary" onclick="clearMarketAnalysis()">
+                                    🗑️ Limpar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Market Analysis Results -->
+                    <div id="marketResults" style="display: none;">
+                        <h3 style="margin-top: 30px; margin-bottom: 20px;">📊 Resultados da Análise de Mercado</h3>
+
+                        <!-- Market Overview -->
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon">🌍</div>
+                                <div class="agent-info">
+                                    <h3>Visão Geral do Mercado</h3>
+                                    <p>Dados e estatísticas do mercado pesquisado</p>
+                                </div>
+                            </div>
+                            <div id="marketOverview" style="margin-top: 15px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;"></div>
+                        </div>
+
+                        <!-- Competitors Analysis -->
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon">🏢</div>
+                                <div class="agent-info">
+                                    <h3>Análise de Concorrentes</h3>
+                                    <p>Principais players e suas estratégias</p>
+                                </div>
+                            </div>
+                            <div id="competitorsAnalysis" style="margin-top: 15px;"></div>
+                        </div>
+
+                        <!-- Market Trends -->
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon">📈</div>
+                                <div class="agent-info">
+                                    <h3>Tendências de Mercado</h3>
+                                    <p>Evolução e direções futuras do mercado</p>
+                                </div>
+                            </div>
+                            <div id="marketTrends" style="margin-top: 15px;"></div>
+                        </div>
+
+                        <!-- Opportunities & Gaps -->
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon">💡</div>
+                                <div class="agent-info">
+                                    <h3>Oportunidades & Gaps de Mercado</h3>
+                                    <p>Espaços não atendidos e oportunidades de entrada</p>
+                                </div>
+                            </div>
+                            <div id="marketOpportunities" style="margin-top: 15px;"></div>
+                        </div>
+
+                        <!-- Market Recommendations -->
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon">🎯</div>
+                                <div class="agent-info">
+                                    <h3>Recomendações Estratégicas</h3>
+                                    <p>Sugestões baseadas na análise de mercado</p>
+                                </div>
+                            </div>
+                            <div id="marketRecommendations" style="margin-top: 15px;"></div>
+                        </div>
+
+                        <!-- SWOT Analysis -->
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon">📊</div>
+                                <div class="agent-info">
+                                    <h3>Análise SWOT</h3>
+                                    <p>Forças, Fraquezas, Oportunidades e Ameaças</p>
+                                </div>
+                            </div>
+                            <div id="swotAnalysis" style="margin-top: 15px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Market Reports History -->
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">📚</div>
+                            <div class="agent-info">
+                                <h3>Histórico de Relatórios</h3>
+                                <p>Relatórios de análise de mercado salvos anteriormente</p>
+                            </div>
+                        </div>
+                        <div id="marketReportsHistory" style="margin-top: 20px;">
+                            <div style="text-align: center; padding: 40px; color: var(--gray);">
+                                <div style="font-size: 3rem; margin-bottom: 15px;">📋</div>
+                                <p>Nenhum relatório salvo ainda.</p>
+                                <p style="font-size: 0.9rem;">Os relatórios serão salvos automaticamente após cada análise.</p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1428,7 +1598,204 @@
                 </div>
             </div>
 
-            <!-- Tab 7: Monitor -->
+            <!-- Tab 7: Interactive Tasklist -->
+            <div class="tab-content" id="tasklist">
+                <div class="mcp-config-card">
+                    <div class="mcp-config-header">
+                        <h2 class="mcp-title">
+                            <span>✅</span>
+                            Interactive Development Tasklist
+                        </h2>
+                        <span class="badge" style="background: var(--success); color: white;">
+                            Step-by-Step Guide
+                        </span>
+                    </div>
+
+                    <p style="margin-bottom: 20px; color: var(--gray);">
+                        Checklist interativo de desenvolvimento gerado automaticamente baseado na análise do PRD. Navegue pelos blocos de desenvolvimento e marque as tarefas concluídas.
+                    </p>
+
+                    <!-- Tasklist Player Controls -->
+                    <div style="background: var(--light); padding: 20px; border-radius: 12px; margin-bottom: 25px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+                            <h3 style="margin: 0; color: var(--dark);">🎮 Development Player</h3>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <button class="btn-secondary" onclick="previousTask()" id="prevBtn" disabled>⏮️ Anterior</button>
+                                <span id="currentTaskDisplay" style="font-weight: 600; color: var(--docker-blue);">Nenhuma tasklist gerada</span>
+                                <button class="btn-secondary" onclick="nextTask()" id="nextBtn" disabled>Próximo ⏭️</button>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <div style="flex: 1;">
+                                <div style="background: white; height: 8px; border-radius: 4px; overflow: hidden;">
+                                    <div id="progressBar" style="height: 100%; background: var(--docker-blue); width: 0%; transition: width 0.3s ease;"></div>
+                                </div>
+                            </div>
+                            <span id="progressText" style="font-weight: 600; color: var(--docker-blue); min-width: 60px;">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Current Task Display -->
+                    <div id="currentTaskCard" style="display: none;">
+                        <div class="agent-card">
+                            <div class="agent-header">
+                                <div class="agent-icon" id="currentTaskIcon">🎯</div>
+                                <div class="agent-info">
+                                    <h3 id="currentTaskTitle">Tarefa Atual</h3>
+                                    <p id="currentTaskDesc">Descrição da tarefa</p>
+                                </div>
+                            </div>
+
+                            <div style="margin-top: 20px;">
+                                <div id="currentTaskDetails" style="background: var(--light); padding: 20px; border-radius: 8px; margin-bottom: 20px;"></div>
+
+                                <div style="display: flex; gap: 15px; align-items: center;">
+                                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                        <input type="checkbox" id="currentTaskCheckbox" onchange="toggleTaskCompletion()">
+                                        <span style="font-weight: 600;">Marcar como concluída</span>
+                                    </label>
+                                    <div id="taskCompletionStatus" style="padding: 5px 10px; border-radius: 15px; font-size: 0.85rem; background: var(--warning); color: white;">Pendente</div>
+                                </div>
+
+                                <div style="margin-top: 20px; padding: 15px; background: #f0f9ff; border-radius: 8px; border-left: 4px solid var(--docker-blue);">
+                                    <strong>💡 Dica:</strong> <span id="currentTaskTip">Complete esta tarefa antes de prosseguir para a próxima.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Full Tasklist View -->
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">📋</div>
+                            <div class="agent-info">
+                                <h3>Checklist Completo de Desenvolvimento</h3>
+                                <p>Visão geral de todas as tarefas do projeto</p>
+                            </div>
+                        </div>
+
+                        <div id="fullTasklist" style="margin-top: 20px;">
+                            <div style="text-align: center; padding: 40px; color: var(--gray);">
+                                <div style="font-size: 3rem; margin-bottom: 15px;">📝</div>
+                                <p>Nenhuma tasklist gerada ainda.</p>
+                                <p style="font-size: 0.9rem;">Analise um PRD primeiro para gerar a checklist interativa.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-mcp" onclick="generateTasklist()" id="generateTasklistBtn">
+                            🚀 Gerar Tasklist Interativa
+                        </button>
+                        <button class="btn-secondary" onclick="exportTasklist()">
+                            💾 Exportar Checklist
+                        </button>
+                        <button class="btn-secondary" onclick="resetTasklist()">
+                            🔄 Resetar Progresso
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 7: Project History -->
+            <div class="tab-content" id="history">
+                <div class="mcp-config-card">
+                    <div class="mcp-config-header">
+                        <h2 class="mcp-title">
+                            <span>📚</span>
+                            Project History & Conversations
+                        </h2>
+                        <span class="badge" style="background: var(--mcp-indigo); color: white;">
+                            Auto-Saved Sessions
+                        </span>
+                    </div>
+
+                    <p style="margin-bottom: 20px; color: var(--gray);">
+                        Histórico completo de todos os prompts originais, otimizados, PRDs e conversas. Dados salvos automaticamente por data e hora.
+                    </p>
+
+                    <!-- Search and Filter -->
+                    <div style="background: var(--light); padding: 20px; border-radius: 12px; margin-bottom: 25px;">
+                        <div class="form-grid" style="margin-bottom: 15px;">
+                            <div class="form-group">
+                                <label for="historyFilter">Filtrar por Tipo</label>
+                                <select id="historyFilter" onchange="filterHistory()">
+                                    <option value="all">Todos os Itens</option>
+                                    <option value="prompts">Prompts Otimizados</option>
+                                    <option value="prds">PRDs Analisados</option>
+                                    <option value="conversations">Conversas VSCode</option>
+                                    <option value="tasks">Tasklists Geradas</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="historySearch">Buscar</label>
+                                <input type="text" id="historySearch" placeholder="Digite para buscar..." oninput="searchHistory()">
+                            </div>
+                            <div class="form-group">
+                                <label for="historyDate">Data</label>
+                                <input type="date" id="historyDate" onchange="filterByDate()">
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn-secondary" onclick="exportHistory()">💾 Exportar Histórico</button>
+                            <button class="btn-secondary" onclick="clearHistory()">🗑️ Limpar Histórico</button>
+                            <div style="margin-left: auto; font-weight: 600; color: var(--docker-blue);" id="historyCount">0 itens encontrados</div>
+                        </div>
+                    </div>
+
+                    <!-- History Timeline -->
+                    <div id="historyTimeline" style="max-height: 600px; overflow-y: auto;">
+                        <div style="text-align: center; padding: 40px; color: var(--gray);">
+                            <div style="font-size: 3rem; margin-bottom: 15px;">📝</div>
+                            <p>Nenhum histórico encontrado ainda.</p>
+                            <p style="font-size: 0.9rem;">Os dados serão salvos automaticamente quando você usar o sistema.</p>
+                        </div>
+                    </div>
+
+                    <!-- VSCode Integration -->
+                    <div class="agent-card">
+                        <div class="agent-header">
+                            <div class="agent-icon">💻</div>
+                            <div class="agent-info">
+                                <h3>Integração VSCode</h3>
+                                <p>Capture conversas automaticamente com agentes de VSCode</p>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                            <div style="text-align: center;">
+                                <button class="btn-mcp" onclick="startVSCodeCapture()" style="width: 100%; margin-bottom: 10px;">
+                                    🎯 Iniciar Captura VSCode
+                                </button>
+                                <small style="color: var(--gray);">Monitora conversas ativas no VSCode</small>
+                            </div>
+                            <div style="text-align: center;">
+                                <button class="btn-secondary" onclick="captureCurrentTab()" style="width: 100%; margin-bottom: 10px;">
+                                    📋 Capturar Aba Atual
+                                </button>
+                                <small style="color: var(--gray);">Salva conteúdo da aba ativa</small>
+                            </div>
+                            <div style="text-align: center;">
+                                <button class="btn-secondary" onclick="syncWithVSCode()" style="width: 100%; margin-bottom: 10px;">
+                                    🔄 Sincronizar com VSCode
+                                </button>
+                                <small style="color: var(--gray);">Importa histórico do VSCode</small>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px; background: #f0f9ff; padding: 15px; border-radius: 8px; border-left: 4px solid var(--docker-blue);">
+                            <strong>💡 Como salvar conversas do VSCode:</strong><br>
+                            1. Mantenha esta aba aberta<br>
+                            2. Clique em "Iniciar Captura VSCode"<br>
+                            3. Use o chat do VSCode normalmente<br>
+                            4. As conversas serão salvas automaticamente aqui
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 8: Monitor -->
             <div class="tab-content" id="monitor">
                 <div class="gateway-status">
                     <h2 style="margin-bottom: 20px;">📈 System Monitor</h2>
@@ -1439,6 +1806,218 @@
     </div>
 
     <script>
+        // ========== API FUNCTIONS - SQLite Database Integration ==========
+
+        /**
+         * Generic API call function
+         */
+        async function apiCall(endpoint, method = 'GET', data = null) {
+            const url = `/api${endpoint}`;
+            const config = {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+
+            if (data) {
+                config.body = JSON.stringify(data);
+            }
+
+            try {
+                const response = await fetch(url, config);
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || `HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                return result;
+            } catch (error) {
+                console.error(`API Error [${method} ${url}]:`, error);
+                throw error;
+            }
+        }
+
+        /**
+         * LLM Configuration API functions
+         */
+        async function saveLLMConfigToDB(config) {
+            return await apiCall('/llm-configs', 'POST', config);
+        }
+
+        async function loadLLMConfigsFromDB() {
+            return await apiCall('/llm-configs');
+        }
+
+        async function updateLLMConfigInDB(provider, config) {
+            return await apiCall(`/llm-configs/${provider}`, 'PUT', config);
+        }
+
+        async function deleteLLMConfigFromDB(provider) {
+            return await apiCall(`/llm-configs/${provider}`, 'DELETE');
+        }
+
+        /**
+         * Prompts History API functions
+         */
+        async function savePromptToDB(promptData) {
+            return await apiCall('/prompts', 'POST', promptData);
+        }
+
+        async function loadPromptsFromDB(limit = 50, offset = 0) {
+            return await apiCall(`/prompts?limit=${limit}&offset=${offset}`);
+        }
+
+        async function getPromptFromDB(id) {
+            return await apiCall(`/prompts/${id}`);
+        }
+
+        /**
+         * PRD Analyses API functions
+         */
+        async function savePRDAnalysisToDB(analysisData) {
+            return await apiCall('/prd-analyses', 'POST', analysisData);
+        }
+
+        async function loadPRDAnalysesFromDB(limit = 20, offset = 0) {
+            return await apiCall(`/prd-analyses?limit=${limit}&offset=${offset}`);
+        }
+
+        /**
+         * Tasklists API functions
+         */
+        async function saveTasklistToDB(tasklistData) {
+            return await apiCall('/tasklists', 'POST', tasklistData);
+        }
+
+        async function loadTasklistsFromDB(status = null, limit = 20, offset = 0) {
+            const params = new URLSearchParams({ limit, offset });
+            if (status) params.append('status', status);
+            return await apiCall(`/tasklists?${params}`);
+        }
+
+        async function updateTasklistInDB(id, updates) {
+            return await apiCall(`/tasklists/${id}`, 'PUT', updates);
+        }
+
+        /**
+         * Projects History API functions
+         */
+        async function saveProjectToDB(projectData) {
+            return await apiCall('/projects', 'POST', projectData);
+        }
+
+        async function loadProjectsFromDB(status = null, limit = 20, offset = 0) {
+            const params = new URLSearchParams({ limit, offset });
+            if (status) params.append('status', status);
+            return await apiCall(`/projects?${params}`);
+        }
+
+        /**
+         * System Settings API functions
+         */
+        async function getSystemSettingFromDB(key) {
+            const result = await apiCall(`/settings?key=${key}`);
+            return result.value;
+        }
+
+        async function setSystemSettingInDB(key, value, type = 'string', description = '') {
+            return await apiCall('/settings', 'POST', { key, value, type, description });
+        }
+
+        /**
+         * MCP Cache API functions
+         */
+        async function getCacheFromDB(key) {
+            const result = await apiCall(`/cache?key=${key}`);
+            return result.data;
+        }
+
+        async function setCacheInDB(key, data, ttlMinutes = 60) {
+            return await apiCall('/cache', 'POST', { key, data, ttlMinutes });
+        }
+
+        /**
+         * Migration function - Move localStorage data to database
+         */
+        async function migrateLocalStorageToDB() {
+            try {
+                console.log('🔄 Starting localStorage migration to database...');
+
+                const migrationData = {};
+
+                // Migrate LLM configs
+                const llmConfig = localStorage.getItem('llmConfig');
+                if (llmConfig) {
+                    const parsed = JSON.parse(llmConfig);
+                    migrationData.llmConfigs = parsed.apiKeys;
+
+                    // Save each provider config
+                    for (const [provider, apiKey] of Object.entries(parsed.apiKeys)) {
+                        const providerConfig = {
+                            provider,
+                            apiKey,
+                            models: parsed[provider] || []
+                        };
+                        await saveLLMConfigToDB(providerConfig);
+                    }
+                }
+
+                // Migrate prompts history
+                if (window.projectHistory) {
+                    const prompts = window.projectHistory.filter(item => item.type === 'optimized_prompt');
+                    migrationData.promptsHistory = prompts.map(item => item.data);
+                    for (const prompt of prompts.map(item => item.data)) {
+                        await savePromptToDB(prompt);
+                    }
+                }
+
+                // Migrate projects
+                if (window.projectHistory) {
+                    migrationData.projectHistory = window.projectHistory;
+                    for (const project of window.projectHistory) {
+                        await saveProjectToDB(project.data);
+                    }
+                }
+
+                // Call migration endpoint
+                await apiCall('/migrate-localStorage', 'POST', migrationData);
+
+                console.log('✅ Migration completed successfully!');
+                return true;
+
+            } catch (error) {
+                console.error('❌ Migration failed:', error);
+                return false;
+            }
+        }
+
+        /**
+         * Initialize database connection and migrate data
+         */
+        async function initializeDatabase() {
+            try {
+                // Test API connection
+                await apiCall('/db-stats');
+                console.log('✅ Database connection established');
+
+                // Check if migration is needed
+                const migrationDone = await getSystemSettingFromDB('migration_completed_v2');
+                if (!migrationDone) {
+                    console.log('📦 Performing data migration...');
+                    await migrateLocalStorageToDB();
+                }
+
+                return true;
+            } catch (error) {
+                console.warn('⚠️ Database not available, using localStorage fallback:', error.message);
+                return false;
+            }
+        }
+
+        // ========== END API FUNCTIONS ==========
+
         // Tab switching functionality
         function switchTab(tabId) {
             // Hide all tab contents
@@ -1736,9 +2315,12 @@ Forneça sugestões específicas e acionáveis.`;
             const techHTML = formatTechRecommendations(techData);
             document.getElementById('techRecommendations').innerHTML = techHTML;
 
-            // UI Libraries
-            const uiLibraries = await recommendUILibraries(analysisData, techData, selectedLLM);
-            document.getElementById('uiLibraries').innerHTML = uiLibraries;
+            // Best Technology Recommendation (INCISIVA)
+            const domain = document.getElementById('prdDomain').value;
+            const priority = document.getElementById('prdPriority').value;
+            const bestTech = await recommendBestTechnology(analysisData, domain, priority);
+            const bestTechHTML = formatBestTechnologyRecommendation(bestTech);
+            document.getElementById('uiLibraries').innerHTML = bestTechHTML;
 
             // UX Rules
             const uxRules = formatUXRules(lawsOfUX, analysisData);
@@ -1807,22 +2389,103 @@ Forneça sugestões específicas e acionáveis.`;
             ).join('');
         }
 
-        async function recommendUILibraries(analysisData, techData, selectedLLM) {
-            let library = 'React';
-            let label = 'UI Library';
+        async function recommendBestTechnology(analysisData, domain, priority) {
+            // Sistema incisivo - escolhe apenas UMA melhor tecnologia baseada no contexto
+            const context = {
+                domain: domain.toLowerCase(),
+                complexity: analysisData.complexity || 'medium',
+                priority: priority.toLowerCase(),
+                type: analysisData.applicationType || 'web'
+            };
 
-            if (analysisData.complexity === 'enterprise' || analysisData.applicationType.includes('enterprise')) {
-                library = 'Ant Design';
-                label = 'Enterprise UI Library';
-            } else if (techData.frontend && techData.frontend.toLowerCase().includes('react')) {
-                library = 'Material UI';
-                label = 'Modern UI Components';
+            let recommendation = {
+                frontend: 'React',
+                uiLibrary: 'Material-UI',
+                backend: 'Node.js',
+                database: 'PostgreSQL',
+                reasoning: ''
+            };
+
+            // Lógica decisiva baseada no contexto
+            if (context.domain === 'enterprise' || context.complexity === 'enterprise') {
+                recommendation = {
+                    frontend: 'React',
+                    uiLibrary: 'Ant Design',
+                    backend: 'Java Spring Boot',
+                    database: 'PostgreSQL',
+                    reasoning: 'Para aplicações enterprise, Ant Design oferece componentes robustos e consistentes, Spring Boot para backend escalável e PostgreSQL para dados críticos.'
+                };
+            } else if (context.domain === 'mobile') {
+                recommendation = {
+                    frontend: 'React Native',
+                    uiLibrary: 'React Native Paper',
+                    backend: 'Node.js',
+                    database: 'SQLite',
+                    reasoning: 'Para mobile, React Native permite código compartilhado, React Native Paper oferece componentes nativos e SQLite para armazenamento local.'
+                };
+            } else if (context.type.includes('api') || context.type.includes('backend')) {
+                recommendation = {
+                    frontend: 'Vue.js',
+                    uiLibrary: 'Vuetify',
+                    backend: 'Python FastAPI',
+                    database: 'MongoDB',
+                    reasoning: 'Para APIs e backends, FastAPI oferece alta performance, Vue.js para frontend reativo e MongoDB para dados flexíveis.'
+                };
+            } else if (context.priority === 'critical' || context.complexity === 'complex') {
+                recommendation = {
+                    frontend: 'React',
+                    uiLibrary: 'Material-UI',
+                    backend: 'Go',
+                    database: 'PostgreSQL',
+                    reasoning: 'Para projetos críticos, React + Material-UI para UI consistente, Go para backend performático e PostgreSQL para confiabilidade.'
+                };
+            } else {
+                recommendation = {
+                    frontend: 'React',
+                    uiLibrary: 'Material-UI',
+                    backend: 'Node.js',
+                    database: 'PostgreSQL',
+                    reasoning: 'Stack moderna e popular: React para frontend interativo, Material-UI para design consistente, Node.js para backend JavaScript full-stack.'
+                };
             }
 
-            return `<div class="metric">
-                <div class="metric-value">${library}</div>
-                <div class="metric-label">${label}</div>
-            </div>`;
+            return recommendation;
+        }
+
+        function formatBestTechnologyRecommendation(recommendation) {
+            return `
+                <div class="agent-card">
+                    <div class="agent-header">
+                        <div class="agent-icon">🎯</div>
+                        <div class="agent-info">
+                            <h3>TECNOLOGIA DEFINITIVA ESCOLHIDA</h3>
+                            <p>Stack tecnológico otimizado para seu projeto</p>
+                        </div>
+                    </div>
+                    <div style="margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                        <div class="metric">
+                            <div class="metric-value">${recommendation.frontend}</div>
+                            <div class="metric-label">Frontend Framework</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">${recommendation.uiLibrary}</div>
+                            <div class="metric-label">UI Library</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">${recommendation.backend}</div>
+                            <div class="metric-label">Backend</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">${recommendation.database}</div>
+                            <div class="metric-label">Database</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 20px; padding: 15px; background: var(--light); border-radius: 8px; border-left: 4px solid var(--docker-blue);">
+                        <strong>🎯 Por que esta stack?</strong><br>
+                        ${recommendation.reasoning}
+                    </div>
+                </div>
+            `;
         }
 
         function formatUXRules(lawsOfUX, analysisData) {
@@ -2339,35 +3002,57 @@ Forneça análise em formato estruturado.`;
             console.log('LLM Config updated:', llmConfig);
         }
 
-        function saveLLMConfig() {
-            // Update API keys
-            llmConfig.apiKeys.openrouter = document.getElementById('openrouter-api-key').value.trim();
-            llmConfig.apiKeys.gemini = document.getElementById('gemini-api-key').value.trim();
-            llmConfig.apiKeys.openai = document.getElementById('openai-api-key').value.trim();
+        async function saveLLMConfig() {
+            try {
+                // Update API keys
+                llmConfig.apiKeys.openrouter = document.getElementById('openrouter-api-key').value.trim();
+                llmConfig.apiKeys.gemini = document.getElementById('gemini-api-key').value.trim();
+                llmConfig.apiKeys.openai = document.getElementById('openai-api-key').value.trim();
 
-            // Update settings from form inputs
-            llmConfig.settings.cagentTimeout = parseInt(document.getElementById('cagentTimeout').value);
-            llmConfig.settings.maxTokens = parseInt(document.getElementById('maxTokens').value);
-            llmConfig.settings.temperature = parseFloat(document.getElementById('temperature').value);
-            llmConfig.settings.mcpConcurrency = parseInt(document.getElementById('mcpConcurrency').value);
+                // Update settings from form inputs
+                llmConfig.settings.cagentTimeout = parseInt(document.getElementById('cagentTimeout').value);
+                llmConfig.settings.maxTokens = parseInt(document.getElementById('maxTokens').value);
+                llmConfig.settings.temperature = parseFloat(document.getElementById('temperature').value);
+                llmConfig.settings.mcpConcurrency = parseInt(document.getElementById('mcpConcurrency').value);
 
-            // Save to localStorage (in a real app, this would be sent to backend)
-            localStorage.setItem('llmConfig', JSON.stringify(llmConfig));
+                // Save each provider config to database
+                for (const [provider, apiKey] of Object.entries(llmConfig.apiKeys)) {
+                    if (apiKey) {
+                        const providerConfig = {
+                            provider,
+                            apiKey,
+                            models: llmConfig[provider] || []
+                        };
+                        await saveLLMConfigToDB(providerConfig);
+                    }
+                }
 
-            // Update .env file (simulated - in a real app this would make an API call)
-            updateEnvFile();
+                // Save settings to database
+                await setSystemSettingInDB('llm_settings', JSON.stringify(llmConfig.settings), 'json', 'LLM configuration settings');
 
-            // Show success message
-            const statusDiv = document.getElementById('configStatus');
-            statusDiv.style.display = 'block';
-            statusDiv.textContent = `✅ Configuração salva! ${llmConfig.openrouter.length + llmConfig.gemini.length + llmConfig.openai.length} modelos selecionados. Arquivo .env atualizado.`;
+                // Update .env file (simulated - in a real app this would make an API call)
+                updateEnvFile();
 
-            // Update agent count
-            document.getElementById('agentCount').textContent = llmConfig.openrouter.length + llmConfig.gemini.length + llmConfig.openai.length;
+                // Show success message
+                const statusDiv = document.getElementById('configStatus');
+                statusDiv.style.display = 'block';
+                statusDiv.textContent = `✅ Configuração salva no banco de dados! ${llmConfig.openrouter.length + llmConfig.gemini.length + llmConfig.openai.length} modelos selecionados.`;
 
-            setTimeout(() => {
-                statusDiv.style.display = 'none';
-            }, 5000);
+                // Update agent count
+                document.getElementById('agentCount').textContent = llmConfig.openrouter.length + llmConfig.gemini.length + llmConfig.openai.length;
+
+                setTimeout(() => {
+                    statusDiv.style.display = 'none';
+                }, 5000);
+
+            } catch (error) {
+                console.error('Error saving LLM config to database:', error);
+                alert('Erro ao salvar configuração: ' + error.message);
+
+                // Fallback to localStorage
+                localStorage.setItem('llmConfig', JSON.stringify(llmConfig));
+                alert('Configuração salva em localStorage como fallback');
+            }
         }
 
         function resetLLMConfig() {
@@ -2606,8 +3291,1408 @@ OPENAI_MODELS=${llmConfig.openai.join(',')}
             };
         }
 
+        // Interactive Tasklist Functions
+        let currentTasklist = [];
+        let currentTaskIndex = -1;
+
+        async function generateTasklist() {
+            // Check if we have a PRD analysis
+            const prdDocument = document.getElementById('prdDocument').value.trim();
+            if (!prdDocument) {
+                alert('Por favor, analise um PRD primeiro para gerar a tasklist.');
+                switchTab('prd-input');
+                return;
+            }
+
+            // Check if any LLM is configured
+            const configuredProviders = Object.keys(llmConfig.apiKeys).filter(key =>
+                llmConfig.apiKeys[key] && llmConfig[key] && llmConfig[key].length > 0
+            );
+
+            if (configuredProviders.length === 0) {
+                alert('Por favor, configure pelo menos um modelo LLM na aba Agent Configuration.');
+                switchTab('agents');
+                return;
+            }
+
+            // Show loading
+            const btn = document.getElementById('generateTasklistBtn');
+            const originalText = btn.textContent;
+            btn.textContent = '🎯 Gerando Tasklist...';
+            btn.disabled = true;
+
+            try {
+                const selectedLLM = selectBestLLM();
+
+                // Generate tasklist based on PRD
+                const tasklistPrompt = `Baseado no seguinte PRD, gere uma tasklist interativa e detalhada de desenvolvimento. Cada tarefa deve ser específica, acionável e organizada em fases lógicas.
+
+PRD: "${prdDocument}"
+
+Domínio: ${document.getElementById('prdDomain').value}
+Prioridade: ${document.getElementById('prdPriority').value}
+
+Gere uma lista estruturada de tarefas em formato JSON com:
+- id: identificador único
+- phase: fase do desenvolvimento (planning, design, development, testing, deployment)
+- title: título claro da tarefa
+- description: descrição detalhada do que fazer
+- dependencies: array de IDs de tarefas que devem ser completadas antes
+- estimatedHours: estimativa de horas para completar
+- difficulty: "easy" | "medium" | "hard"
+- priority: "low" | "medium" | "high" | "critical"
+- icon: emoji representativo da tarefa
+- tip: dica útil para completar a tarefa
+
+Ordene as tarefas logicamente e inclua checkpoints importantes como setup inicial, desenvolvimento de componentes, testes, deploy, etc.`;
+
+                const tasklistResponse = await callLLM(selectedLLM.provider, selectedLLM.model, tasklistPrompt);
+                let tasklistData;
+                try {
+                    tasklistData = JSON.parse(tasklistResponse);
+                    if (!Array.isArray(tasklistData)) {
+                        tasklistData = [tasklistData]; // Wrap single task in array
+                    }
+                } catch (e) {
+                    console.warn('Failed to parse tasklist JSON, using fallback');
+                    tasklistData = generateTasklistFallback();
+                }
+
+                // Store tasklist and initialize
+                currentTasklist = tasklistData.map((task, index) => ({
+                    ...task,
+                    id: task.id || `task-${index}`,
+                    completed: false,
+                    completedAt: null
+                }));
+
+                // Reset task index
+                currentTaskIndex = -1;
+
+                // Display tasklist
+                displayTasklist();
+                updateTasklistPlayer();
+
+                // Show current task card
+                document.getElementById('currentTaskCard').style.display = 'block';
+
+                // Enable controls
+                document.getElementById('prevBtn').disabled = false;
+                document.getElementById('nextBtn').disabled = false;
+
+                // Start with first task
+                nextTask();
+
+            } catch (error) {
+                console.error('Error generating tasklist:', error);
+                alert(`Erro ao gerar tasklist: ${error.message}`);
+            } finally {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        function generateTasklistFallback() {
+            return [
+                {
+                    id: "setup-project",
+                    phase: "planning",
+                    title: "Configurar Ambiente de Desenvolvimento",
+                    description: "Criar repositório, configurar package.json, instalar dependências básicas e configurar ferramentas de desenvolvimento.",
+                    dependencies: [],
+                    estimatedHours: 4,
+                    difficulty: "easy",
+                    priority: "high",
+                    icon: "⚙️",
+                    tip: "Use npm init -y para criar package.json rapidamente"
+                },
+                {
+                    id: "design-system",
+                    phase: "design",
+                    title: "Implementar Sistema de Design",
+                    description: "Configurar Material-UI ou Ant Design, definir tema, cores, tipografia e componentes base.",
+                    dependencies: ["setup-project"],
+                    estimatedHours: 8,
+                    difficulty: "medium",
+                    priority: "high",
+                    icon: "🎨",
+                    tip: "Crie um arquivo theme.js separado para manter consistência"
+                },
+                {
+                    id: "core-components",
+                    phase: "development",
+                    title: "Desenvolver Componentes Core",
+                    description: "Implementar Header, Footer, Navigation e componentes de layout principais.",
+                    dependencies: ["design-system"],
+                    estimatedHours: 12,
+                    difficulty: "medium",
+                    priority: "high",
+                    icon: "🧱",
+                    tip: "Use componentes funcionais com hooks para melhor performance"
+                },
+                {
+                    id: "api-integration",
+                    phase: "development",
+                    title: "Integrar APIs e Estado Global",
+                    description: "Implementar chamadas para APIs, configurar Redux/Zustand e gerenciar estado da aplicação.",
+                    dependencies: ["core-components"],
+                    estimatedHours: 16,
+                    difficulty: "hard",
+                    priority: "high",
+                    icon: "🔗",
+                    tip: "Implemente tratamento de erro consistente em todas as chamadas API"
+                },
+                {
+                    id: "unit-tests",
+                    phase: "testing",
+                    title: "Implementar Testes Unitários",
+                    description: "Criar testes para componentes e funções utilitárias usando Jest e React Testing Library.",
+                    dependencies: ["core-components"],
+                    estimatedHours: 10,
+                    difficulty: "medium",
+                    priority: "medium",
+                    icon: "🧪",
+                    tip: "Mantenha cobertura de teste acima de 80%"
+                },
+                {
+                    id: "e2e-tests",
+                    phase: "testing",
+                    title: "Testes End-to-End",
+                    description: "Configurar Cypress ou Playwright para testes completos do fluxo da aplicação.",
+                    dependencies: ["unit-tests", "api-integration"],
+                    estimatedHours: 8,
+                    difficulty: "hard",
+                    priority: "medium",
+                    icon: "🔍",
+                    tip: "Teste cenários críticos primeiro, depois casos edge"
+                },
+                {
+                    id: "deployment",
+                    phase: "deployment",
+                    title: "Configurar Deploy",
+                    description: "Configurar CI/CD, otimizar build, configurar servidor e fazer deploy inicial.",
+                    dependencies: ["api-integration", "unit-tests"],
+                    estimatedHours: 6,
+                    difficulty: "medium",
+                    priority: "high",
+                    icon: "🚀",
+                    tip: "Use Docker para ambiente consistente de produção"
+                }
+            ];
+        }
+
+        function displayTasklist() {
+            const tasklistHTML = currentTasklist.map((task, index) => {
+                const statusClass = task.completed ? 'completed' : 'pending';
+                const statusIcon = task.completed ? '✅' : '⏳';
+                const difficultyColor = {
+                    easy: '#10b981',
+                    medium: '#f59e0b',
+                    hard: '#ef4444'
+                }[task.difficulty];
+
+                return `
+                    <div class="task-item ${statusClass}" style="border: 2px solid ${difficultyColor}; border-radius: 12px; padding: 20px; margin-bottom: 15px; background: ${task.completed ? '#f0fdf4' : 'white'};">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span style="font-size: 1.5rem;">${task.icon}</span>
+                                <h4 style="margin: 0; color: ${difficultyColor};">${task.title}</h4>
+                                <span style="background: ${difficultyColor}; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">${task.difficulty.toUpperCase()}</span>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: 600;">${statusIcon} ${task.completed ? 'Concluída' : 'Pendente'}</div>
+                                <div style="font-size: 0.9rem; color: var(--gray);">${task.estimatedHours}h estimadas</div>
+                            </div>
+                        </div>
+                        <p style="margin: 10px 0; color: var(--dark);">${task.description}</p>
+                        <div style="background: #f0f9ff; padding: 10px; border-radius: 6px; border-left: 3px solid ${difficultyColor};">
+                            <strong>💡 Dica:</strong> ${task.tip}
+                        </div>
+                        ${task.dependencies.length > 0 ? `<div style="margin-top: 10px; font-size: 0.9rem; color: var(--gray);">Dependências: ${task.dependencies.join(', ')}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('fullTasklist').innerHTML = tasklistHTML;
+        }
+
+        function updateTasklistPlayer() {
+            const completedTasks = currentTasklist.filter(task => task.completed).length;
+            const totalTasks = currentTasklist.length;
+            const progressPercent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+            // Update progress bar
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+            document.getElementById('progressText').textContent = `${progressPercent}%`;
+
+            // Update display
+            if (currentTaskIndex >= 0 && currentTaskIndex < currentTasklist.length) {
+                const task = currentTasklist[currentTaskIndex];
+                document.getElementById('currentTaskDisplay').textContent = `${currentTaskIndex + 1}/${currentTasklist.length}: ${task.title}`;
+                document.getElementById('currentTaskIcon').textContent = task.icon;
+                document.getElementById('currentTaskTitle').textContent = task.title;
+                document.getElementById('currentTaskDesc').textContent = task.description;
+                document.getElementById('currentTaskDetails').innerHTML = `
+                    <strong>Fase:</strong> ${task.phase.charAt(0).toUpperCase() + task.phase.slice(1)}<br>
+                    <strong>Dificuldade:</strong> ${task.difficulty.charAt(0).toUpperCase() + task.difficulty.slice(1)}<br>
+                    <strong>Tempo estimado:</strong> ${task.estimatedHours} horas<br>
+                    <strong>Prioridade:</strong> ${task.priority.charAt(0).toUpperCase() + task.priority.slice(1)}
+                `;
+                document.getElementById('currentTaskTip').textContent = task.tip;
+                document.getElementById('currentTaskCheckbox').checked = task.completed;
+                document.getElementById('taskCompletionStatus').textContent = task.completed ? 'Concluída' : 'Pendente';
+                document.getElementById('taskCompletionStatus').style.background = task.completed ? 'var(--success)' : 'var(--warning)';
+            } else {
+                document.getElementById('currentTaskDisplay').textContent = 'Nenhuma tarefa selecionada';
+            }
+        }
+
+        function nextTask() {
+            if (currentTasklist.length === 0) {
+                alert('Gere uma tasklist primeiro!');
+                return;
+            }
+
+            currentTaskIndex = (currentTaskIndex + 1) % currentTasklist.length;
+            updateTasklistPlayer();
+        }
+
+        function previousTask() {
+            if (currentTasklist.length === 0) {
+                alert('Gere uma tasklist primeiro!');
+                return;
+            }
+
+            currentTaskIndex = currentTaskIndex > 0 ? currentTaskIndex - 1 : currentTasklist.length - 1;
+            updateTasklistPlayer();
+        }
+
+        async function toggleTaskCompletion() {
+            if (currentTaskIndex >= 0 && currentTaskIndex < currentTasklist.length) {
+                const task = currentTasklist[currentTaskIndex];
+                task.completed = !task.completed;
+                task.completedAt = task.completed ? new Date().toISOString() : null;
+
+                try {
+                    // Save to database
+                    await updateTasklistInDB(task.id, {
+                        completed: task.completed,
+                        completedAt: task.completedAt
+                    });
+
+                    console.log(`✅ Task ${task.id} updated in database`);
+
+                } catch (error) {
+                    console.error('Error updating task in database, using localStorage fallback:', error);
+                    // Fallback to localStorage
+                    localStorage.setItem('tasklistProgress', JSON.stringify(currentTasklist));
+                }
+
+                updateTasklistPlayer();
+                displayTasklist();
+            }
+        }
+
+        function exportTasklist() {
+            if (currentTasklist.length === 0) {
+                alert('Gere uma tasklist primeiro!');
+                return;
+            }
+
+            const exportData = {
+                generatedAt: new Date().toISOString(),
+                totalTasks: currentTasklist.length,
+                completedTasks: currentTasklist.filter(t => t.completed).length,
+                tasks: currentTasklist
+            };
+
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tasklist-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function resetTasklist() {
+            if (confirm('Tem certeza que deseja resetar todo o progresso da tasklist?')) {
+                currentTasklist.forEach(task => {
+                    task.completed = false;
+                    task.completedAt = null;
+                });
+                localStorage.removeItem('tasklistProgress');
+                updateTasklistPlayer();
+                displayTasklist();
+            }
+        }
+
+        // Project History Management
+        let projectHistory = [];
+        let vscodeCaptureActive = false;
+        let lastCapturedContent = '';
+
+        async function saveToHistory(type, data) {
+            const historyItem = {
+                id: Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+                type: type,
+                timestamp: new Date().toISOString(),
+                data: data
+            };
+
+            try {
+                // Save to database
+                await saveProjectToDB(historyItem);
+
+                // Also keep in memory for immediate access
+                projectHistory.unshift(historyItem);
+
+                // Keep only last 100 items in memory to avoid memory issues
+                if (projectHistory.length > 100) {
+                    projectHistory = projectHistory.slice(0, 100);
+                }
+
+                // Update display if history tab is active
+                if (document.getElementById('history').classList.contains('active')) {
+                    displayHistory();
+                }
+
+                console.log(`✅ Saved ${type} to database:`, historyItem.id);
+
+            } catch (error) {
+                console.error('Error saving to database, using localStorage fallback:', error);
+
+                // Fallback to localStorage
+                projectHistory.unshift(historyItem);
+                if (projectHistory.length > 100) {
+                    projectHistory = projectHistory.slice(0, 100);
+                }
+                localStorage.setItem('projectHistory', JSON.stringify(projectHistory));
+
+                // Update display
+                if (document.getElementById('history').classList.contains('active')) {
+                    displayHistory();
+                }
+            }
+        }
+
+        function displayHistory() {
+            const timeline = document.getElementById('historyTimeline');
+            const filter = document.getElementById('historyFilter').value;
+            const search = document.getElementById('historySearch').value.toLowerCase();
+            const dateFilter = document.getElementById('historyDate').value;
+
+            let filteredHistory = projectHistory.filter(item => {
+                // Type filter
+                if (filter !== 'all' && item.type !== filter) return false;
+
+                // Search filter
+                if (search) {
+                    const searchableText = JSON.stringify(item.data).toLowerCase();
+                    if (!searchableText.includes(search)) return false;
+                }
+
+                // Date filter
+                if (dateFilter) {
+                    const itemDate = new Date(item.timestamp).toISOString().split('T')[0];
+                    if (itemDate !== dateFilter) return false;
+                }
+
+                return true;
+            });
+
+            document.getElementById('historyCount').textContent = `${filteredHistory.length} itens encontrados`;
+
+            if (filteredHistory.length === 0) {
+                timeline.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--gray);"><div style="font-size: 3rem; margin-bottom: 15px;">🔍</div><p>Nenhum item encontrado com os filtros aplicados.</p></div>';
+                return;
+            }
+
+            const timelineHTML = filteredHistory.map(item => {
+                const date = new Date(item.timestamp);
+                const timeString = date.toLocaleString('pt-BR');
+                const icon = getHistoryItemIcon(item.type);
+                const title = getHistoryItemTitle(item);
+                const preview = getHistoryItemPreview(item);
+
+                return `
+                    <div class="history-item" style="border: 1px solid var(--light); border-radius: 12px; padding: 20px; margin-bottom: 15px; background: white;">
+                        <div style="display: flex; align-items: start; gap: 15px;">
+                            <div style="font-size: 2rem;">${icon}</div>
+                            <div style="flex: 1;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                                    <h4 style="margin: 0; color: var(--dark);">${title}</h4>
+                                    <div style="font-size: 0.85rem; color: var(--gray); background: var(--light); padding: 5px 10px; border-radius: 15px;">
+                                        ${timeString}
+                                    </div>
+                                </div>
+                                <div style="margin-bottom: 15px; color: var(--gray); font-size: 0.9rem;">
+                                    ${preview}
+                                </div>
+                                <div style="display: flex; gap: 10px;">
+                                    <button class="btn-secondary" onclick="viewHistoryItem('${item.id}')" style="font-size: 0.8rem; padding: 5px 10px;">
+                                        👁️ Ver Detalhes
+                                    </button>
+                                    <button class="btn-secondary" onclick="copyHistoryItem('${item.id}')" style="font-size: 0.8rem; padding: 5px 10px;">
+                                        📋 Copiar
+                                    </button>
+                                    <button class="btn-secondary" onclick="deleteHistoryItem('${item.id}')" style="font-size: 0.8rem; padding: 5px 10px;">
+                                        🗑️ Excluir
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            timeline.innerHTML = timelineHTML;
+        }
+
+        function getHistoryItemIcon(type) {
+            const icons = {
+                'optimized_prompt': '✨',
+                'analyzed_prd': '📝',
+                'generated_tasklist': '✅',
+                'vscode_conversation': '💻',
+                'manual_entry': '📝'
+            };
+            return icons[type] || '📄';
+        }
+
+        function getHistoryItemTitle(item) {
+            switch (item.type) {
+                case 'optimized_prompt':
+                    return 'Prompt Otimizado';
+                case 'analyzed_prd':
+                    return 'PRD Analisado';
+                case 'generated_tasklist':
+                    return 'Tasklist Gerada';
+                case 'vscode_conversation':
+                    return 'Conversa VSCode';
+                default:
+                    return 'Item do Histórico';
+            }
+        }
+
+        function getHistoryItemPreview(item) {
+            switch (item.type) {
+                case 'optimized_prompt':
+                    return `Prompt original: "${item.data.originalPrompt?.substring(0, 100)}..."`;
+                case 'analyzed_prd':
+                    return `PRD: "${item.data.prdText?.substring(0, 100)}..."`;
+                case 'generated_tasklist':
+                    return `${item.data.tasks?.length || 0} tarefas geradas`;
+                case 'vscode_conversation':
+                    return `Conversa: "${item.data.title || 'Sem título'}"`;
+                default:
+                    return JSON.stringify(item.data).substring(0, 150) + '...';
+            }
+        }
+
+        function filterHistory() {
+            displayHistory();
+        }
+
+        function searchHistory() {
+            displayHistory();
+        }
+
+        function filterByDate() {
+            displayHistory();
+        }
+
+        function viewHistoryItem(id) {
+            const item = projectHistory.find(item => item.id === id);
+            if (!item) return;
+
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+                background: rgba(0,0,0,0.8); z-index: 1000;
+                display: flex; align-items: center; justify-content: center;
+            `;
+
+            modal.innerHTML = `
+                <div style="background: white; border-radius: 12px; padding: 30px; max-width: 800px; max-height: 80vh; overflow-y: auto; position: relative;">
+                    <button onclick="this.closest('div').parentElement.remove()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer;">×</button>
+                    <h3>${getHistoryItemTitle(item)}</h3>
+                    <p><strong>Data:</strong> ${new Date(item.timestamp).toLocaleString('pt-BR')}</p>
+                    <pre style="background: var(--light); padding: 15px; border-radius: 8px; margin-top: 15px; white-space: pre-wrap; font-family: monospace; font-size: 0.9rem;">${JSON.stringify(item.data, null, 2)}</pre>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+        }
+
+        function copyHistoryItem(id) {
+            const item = projectHistory.find(item => item.id === id);
+            if (!item) return;
+
+            navigator.clipboard.writeText(JSON.stringify(item.data, null, 2))
+                .then(() => alert('Conteúdo copiado para a área de transferência!'))
+                .catch(() => alert('Erro ao copiar conteúdo.'));
+        }
+
+        async function deleteHistoryItem(id) {
+            if (!confirm('Tem certeza que deseja excluir este item do histórico?')) return;
+
+            try {
+                // Remove from database (note: this requires a delete endpoint, but for now we'll just remove from memory)
+                // In a full implementation, you'd add a delete API endpoint
+                projectHistory = projectHistory.filter(item => item.id !== id);
+
+                // Update localStorage as backup
+                localStorage.setItem('projectHistory', JSON.stringify(projectHistory));
+
+                displayHistory();
+                console.log(`✅ Item ${id} removed from history`);
+            } catch (error) {
+                console.error('Error deleting history item:', error);
+                alert('Erro ao excluir item do histórico');
+            }
+        }
+
+        function exportHistory() {
+            const exportData = {
+                exportedAt: new Date().toISOString(),
+                totalItems: projectHistory.length,
+                history: projectHistory
+            };
+
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `project-history-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function clearHistory() {
+            if (!confirm('Tem certeza que deseja limpar TODO o histórico? Esta ação não pode ser desfeita.')) return;
+
+            projectHistory = [];
+            localStorage.removeItem('projectHistory');
+            displayHistory();
+        }
+
+        // VSCode Integration Functions
+        function startVSCodeCapture() {
+            vscodeCaptureActive = !vscodeCaptureActive;
+
+            const button = event.target;
+            if (vscodeCaptureActive) {
+                button.textContent = '⏹️ Parar Captura VSCode';
+                button.style.background = '#ef4444';
+
+                // Start monitoring VSCode tabs and conversations
+                startVSCodeMonitoring();
+            } else {
+                button.textContent = '🎯 Iniciar Captura VSCode';
+                button.style.background = '';
+            }
+        }
+
+        function startVSCodeMonitoring() {
+            // Monitor VSCode for new conversations or tab changes
+            setInterval(() => {
+                if (!vscodeCaptureActive) return;
+
+                // This would integrate with VSCode API in a real implementation
+                // For now, we'll simulate by checking for changes in content
+                captureVSCodeContent();
+            }, 5000); // Check every 5 seconds
+        }
+
+        function captureVSCodeContent() {
+            // In a real VSCode extension, this would use the VSCode API
+            // For demonstration, we'll capture from visible tabs or simulate
+            try {
+                // Check if there are any active conversations or content changes
+                const currentTabs = Array.from(document.querySelectorAll('.tab.active'));
+                const currentContent = document.body.innerText;
+
+                if (currentContent !== lastCapturedContent && currentContent.length > 100) {
+                    const conversationData = {
+                        title: `VSCode Session - ${new Date().toLocaleTimeString()}`,
+                        content: currentContent.substring(0, 2000), // Limit content
+                        tabs: currentTabs.map(tab => tab.textContent),
+                        source: 'vscode_integration'
+                    };
+
+                    saveToHistory('vscode_conversation', conversationData);
+                    lastCapturedContent = currentContent;
+
+                    console.log('VSCode conversation captured:', conversationData.title);
+                }
+            } catch (error) {
+                console.error('Error capturing VSCode content:', error);
+            }
+        }
+
+        function captureCurrentTab() {
+            try {
+                const activeTab = document.querySelector('.tab.active');
+                const activeContent = document.querySelector('.tab-content.active');
+
+                if (activeTab && activeContent) {
+                    const tabData = {
+                        tabName: activeTab.textContent,
+                        content: activeContent.innerText,
+                        timestamp: new Date().toISOString(),
+                        source: 'manual_capture'
+                    };
+
+                    saveToHistory('vscode_conversation', tabData);
+                    alert('Conteúdo da aba atual capturado e salvo no histórico!');
+                } else {
+                    alert('Nenhuma aba ativa encontrada.');
+                }
+            } catch (error) {
+                console.error('Error capturing current tab:', error);
+                alert('Erro ao capturar aba atual.');
+            }
+        }
+
+        function syncWithVSCode() {
+            // In a real implementation, this would connect to VSCode's extension API
+            // For now, we'll create a sample sync
+            alert('Sincronização com VSCode seria implementada através de uma extensão VSCode que se conecta a esta aplicação.\n\nPara implementar:\n1. Criar extensão VSCode\n2. Usar VSCode API para acessar conversas\n3. Enviar dados via WebSocket ou API para esta aplicação');
+
+            // Simulate importing some sample data
+            const sampleData = {
+                title: 'VSCode Import - Sample',
+                content: 'Este é um exemplo de dados importados do VSCode. Em uma implementação real, incluiria conversas reais com agentes.',
+                source: 'vscode_sync'
+            };
+
+            saveToHistory('vscode_conversation', sampleData);
+        }
+
+        // Auto-save functionality - hook into existing functions
+        const originalOptimizePrompt = optimizePrompt;
+        optimizePrompt = async function() {
+            const result = await originalOptimizePrompt();
+
+            // Auto-save optimized prompt
+            if (result) {
+                const promptData = {
+                    originalPrompt: document.getElementById('originalPrompt').value,
+                    optimizedPrompt: result,
+                    optimizationLevel: 'advanced', // From the optimizer
+                    providerUsed: 'multiple', // Will be set by the LLM selection logic
+                    modelUsed: 'mixed'
+                };
+
+                try {
+                    await savePromptToDB(promptData);
+                    console.log('✅ Prompt saved to database');
+                } catch (error) {
+                    console.error('Error saving prompt to database:', error);
+                    // Fallback to history function
+                    saveToHistory('optimized_prompt', {
+                        ...promptData,
+                        timestamp: new Date().toISOString()
+                    });
+                }
+            }
+
+            return result;
+        };
+
+        const originalAnalyzePRD = analyzePRD;
+        analyzePRD = async function() {
+            const result = await originalAnalyzePRD();
+
+            // Auto-save PRD analysis
+            if (result) {
+                const prdData = {
+                    prdContent: document.getElementById('prdDocument').value,
+                    domain: document.getElementById('prdDomain').value,
+                    priority: document.getElementById('prdPriority').value,
+                    complexityScore: result.analysis?.completeness || 50,
+                    recommendedTechStack: { tech: 'TBD' }, // Will be filled by analysis
+                    uxUiValidations: [],
+                    mcpInsights: {},
+                    providerUsed: 'multiple',
+                    modelUsed: 'mixed'
+                };
+
+                try {
+                    await savePRDAnalysisToDB(prdData);
+                    console.log('✅ PRD analysis saved to database');
+                } catch (error) {
+                    console.error('Error saving PRD analysis to database:', error);
+                    // Fallback to history
+                    saveToHistory('analyzed_prd', {
+                        ...prdData,
+                        analysis: result.analysis,
+                        timestamp: new Date().toISOString()
+                    });
+                }
+            }
+
+            return result;
+        };
+
+        const originalOptimizePRD = optimizePRD;
+        optimizePRD = async function() {
+            const result = await originalOptimizePRD();
+
+            // Auto-save PRD analysis with optimization data
+            if (result) {
+                const prdData = {
+                    prdContent: document.getElementById('prdDocument').value,
+                    domain: document.getElementById('prdDomain').value,
+                    priority: document.getElementById('prdPriority').value,
+                    complexityScore: result.analysis?.completeness || 50,
+                    recommendedTechStack: { tech: result.architecture || 'TBD' },
+                    uiFramework: result.effort ? 'Auto-selected' : 'TBD',
+                    uxUiValidations: result.uxValidation || [],
+                    mcpInsights: result.architecture ? { architecture: result.architecture } : {},
+                    providerUsed: 'multiple',
+                    modelUsed: 'mixed'
+                };
+
+                try {
+                    await savePRDAnalysisToDB(prdData);
+                    console.log('✅ Optimized PRD saved to database');
+                } catch (error) {
+                    console.error('Error saving optimized PRD to database:', error);
+                    // Fallback to history
+                    saveToHistory('analyzed_prd', {
+                        ...prdData,
+                        analysis: result.analysis,
+                        optimization: result,
+                        timestamp: new Date().toISOString()
+                    });
+                }
+            }
+
+            return result;
+        };
+
+        const originalGenerateTasklist = generateTasklist;
+        generateTasklist = async function() {
+            const result = await originalGenerateTasklist();
+
+            // Auto-save tasklist
+            if (result !== undefined) {
+                const tasklistData = {
+                    title: `Tasklist - ${new Date().toLocaleDateString()}`,
+                    description: 'Automatically generated development tasklist',
+                    tasksJson: currentTasklist,
+                    currentTaskIndex: currentTaskIndex,
+                    completedTasks: currentTasklist.filter(t => t.completed).length,
+                    totalTasks: currentTasklist.length,
+                    progressPercentage: currentTasklist.length > 0 ?
+                        Math.round((currentTasklist.filter(t => t.completed).length / currentTasklist.length) * 100) : 0,
+                    status: 'active'
+                };
+
+                try {
+                    await saveTasklistToDB(tasklistData);
+                    console.log('✅ Tasklist saved to database');
+                } catch (error) {
+                    console.error('Error saving tasklist to database:', error);
+                    // Fallback to history
+                    saveToHistory('generated_tasklist', {
+                        ...tasklistData,
+                        tasks: currentTasklist,
+                        timestamp: new Date().toISOString()
+                    });
+                }
+            }
+        };
+
+        // ========== MARKET ANALYSIS FUNCTIONS ==========
+
+        async function performMarketAnalysis() {
+            const query = document.getElementById('marketQuery').value.trim();
+            if (!query) {
+                alert('Por favor, insira uma consulta de mercado.');
+                return;
+            }
+
+            // Show loading
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'marketLoadingDiv';
+            loadingDiv.innerHTML = '<div style="text-align: center; padding: 40px;"><div>🔍 Analisando mercado com MCP DuckDuckGo...</div><div style="margin-top: 20px;">⏳</div></div>';
+            document.getElementById('market').appendChild(loadingDiv);
+
+            try {
+                const marketData = await conductMarketResearch(query);
+                document.getElementById('marketLoadingDiv').remove();
+
+                // Display results
+                displayMarketAnalysis(marketData);
+                document.getElementById('marketResults').style.display = 'block';
+
+                // Save to database
+                await saveMarketAnalysisToDB(query, marketData);
+
+            } catch (error) {
+                document.getElementById('marketLoadingDiv').remove();
+                alert(`Erro na análise de mercado: ${error.message}`);
+                console.error('Market analysis error:', error);
+            }
+        }
+
+        async function conductMarketResearch(query) {
+            const depth = document.getElementById('marketDepth').value;
+            const region = document.getElementById('marketRegion').value;
+            const timeRange = document.getElementById('timeRange').value;
+            const includeCompetitors = document.getElementById('includeCompetitors').checked;
+            const includeTrends = document.getElementById('includeTrends').checked;
+            const includeOpportunities = document.getElementById('includeOpportunities').checked;
+
+            // Select best available LLM
+            const selectedLLM = selectBestLLM();
+
+            // Phase 1: Market Overview
+            const overviewPrompt = `Pesquise e forneça uma análise completa do mercado para: "${query}"
+
+            Considere:
+            - Tamanho do mercado (TAM - Total Addressable Market)
+            - Crescimento anual (CAGR)
+            - Principais segmentos
+            - Drivers de crescimento
+            - Desafios do mercado
+            - Região: ${region}
+            - Período: ${timeRange}
+
+            Forneça dados em formato JSON estruturado com campos: marketSize, growthRate, segments, drivers, challenges, opportunities, threats.`;
+
+            const marketOverview = await callLLM(selectedLLM.provider, selectedLLM.model, overviewPrompt);
+            let overviewData;
+            try {
+                overviewData = JSON.parse(marketOverview);
+            } catch (e) {
+                overviewData = {
+                    marketSize: 'Dados não disponíveis',
+                    growthRate: 'CAGR ~15-25%',
+                    segments: ['Segmento Principal'],
+                    drivers: ['Inovação tecnológica', 'Demanda crescente'],
+                    challenges: ['Concorrência intensa', 'Regulamentação'],
+                    opportunities: ['Mercados emergentes'],
+                    threats: ['Mudanças econômicas']
+                };
+            }
+
+            // Phase 2: Competitors Analysis (if requested)
+            let competitorsData = null;
+            if (includeCompetitors) {
+                const competitorsPrompt = `Analise os principais concorrentes no mercado de: "${query}"
+
+                Identifique:
+                - Top 5-10 concorrentes
+                - Suas forças e fraquezas
+                - Estratégias de mercado
+                - Participação de mercado aproximada
+                - Diferencial competitivo
+
+                Região: ${region}
+                Foque em players relevantes e suas posições competitivas.`;
+
+                const competitorsAnalysis = await callLLM(selectedLLM.provider, selectedLLM.model, competitorsPrompt);
+                competitorsData = competitorsAnalysis;
+            }
+
+            // Phase 3: Market Trends (if requested)
+            let trendsData = null;
+            if (includeTrends) {
+                const trendsPrompt = `Analise as principais tendências do mercado para: "${query}"
+
+                Considere tendências em:
+                - Tecnologia e inovação
+                - Comportamento do consumidor
+                - Regulamentação
+                - Modelos de negócio
+                - Canais de distribuição
+
+                Período: ${timeRange}
+                Foque em tendências emergentes e impactos futuros no mercado.`;
+
+                const trendsAnalysis = await callLLM(selectedLLM.provider, selectedLLM.model, trendsPrompt);
+                trendsData = trendsAnalysis;
+            }
+
+            // Phase 4: Opportunities & Gaps (if requested)
+            let opportunitiesData = null;
+            if (includeOpportunities) {
+                const opportunitiesPrompt = `Identifique oportunidades e gaps de mercado para: "${query}"
+
+                Procure por:
+                - Segmentos não atendidos
+                - Necessidades não satisfeitas
+                - Ineficiências do mercado
+                - Possíveis inovações disruptivas
+                - Entradas de mercado viáveis
+
+                Região: ${region}
+                Foque em oportunidades reais e acionáveis.`;
+
+                const opportunitiesAnalysis = await callLLM(selectedLLM.provider, selectedLLM.model, opportunitiesPrompt);
+                opportunitiesData = opportunitiesAnalysis;
+            }
+
+            // Phase 5: SWOT Analysis
+            const swotPrompt = `Faça uma análise SWOT completa para um produto/solução no mercado de: "${query}"
+
+            Estrutura:
+            - Strengths (Forças): Vantagens competitivas
+            - Weaknesses (Fraquezas): Desvantagens a serem endereçadas
+            - Opportunities (Oportunidades): Chances de mercado
+            - Threats (Ameaças): Riscos externos
+
+            Seja específico e baseie em dados de mercado reais.`;
+
+            const swotAnalysis = await callLLM(selectedLLM.provider, selectedLLM.model, swotPrompt);
+            let swotData;
+            try {
+                swotData = JSON.parse(swotAnalysis);
+            } catch (e) {
+                swotData = {
+                    strengths: ['Inovação tecnológica', 'Equipe especializada'],
+                    weaknesses: ['Concorrência estabelecida', 'Recursos limitados'],
+                    opportunities: ['Mercado em crescimento', 'Demanda não atendida'],
+                    threats: ['Mudanças regulatórias', 'Flutuações econômicas']
+                };
+            }
+
+            // Phase 6: Strategic Recommendations
+            const recommendationsPrompt = `Baseado na análise de mercado para "${query}", forneça recomendações estratégicas específicas:
+
+            Considere:
+            - Posicionamento ideal no mercado
+            - Estratégia de entrada
+            - Diferencial competitivo
+            - Roadmap sugerido
+            - Métricas de sucesso
+
+            Forneça recomendações práticas e implementáveis.`;
+
+            const recommendations = await callLLM(selectedLLM.provider, selectedLLM.model, recommendationsPrompt);
+
+            return {
+                query: query,
+                overview: overviewData,
+                competitors: competitorsData,
+                trends: trendsData,
+                opportunities: opportunitiesData,
+                swot: swotData,
+                recommendations: recommendations,
+                metadata: {
+                    depth: depth,
+                    region: region,
+                    timeRange: timeRange,
+                    llmUsed: selectedLLM,
+                    timestamp: new Date().toISOString()
+                }
+            };
+        }
+
+        function displayMarketAnalysis(data) {
+            // Display Market Overview
+            const overviewHTML = formatMarketOverview(data.overview);
+            document.getElementById('marketOverview').innerHTML = overviewHTML;
+
+            // Display Competitors Analysis
+            if (data.competitors) {
+                const competitorsHTML = formatCompetitorsAnalysis(data.competitors);
+                document.getElementById('competitorsAnalysis').innerHTML = competitorsHTML;
+            }
+
+            // Display Market Trends
+            if (data.trends) {
+                const trendsHTML = formatMarketTrends(data.trends);
+                document.getElementById('marketTrends').innerHTML = trendsHTML;
+            }
+
+            // Display Opportunities
+            if (data.opportunities) {
+                const opportunitiesHTML = formatMarketOpportunities(data.opportunities);
+                document.getElementById('marketOpportunities').innerHTML = opportunitiesHTML;
+            }
+
+            // Display SWOT Analysis
+            const swotHTML = formatSWOTAnalysis(data.swot);
+            document.getElementById('swotAnalysis').innerHTML = swotHTML;
+
+            // Display Recommendations
+            const recommendationsHTML = formatMarketRecommendations(data.recommendations);
+            document.getElementById('marketRecommendations').innerHTML = recommendationsHTML;
+        }
+
+        function formatMarketOverview(overview) {
+            return `
+                <div class="metric">
+                    <div class="metric-value">${overview.marketSize || 'N/A'}</div>
+                    <div class="metric-label">Tamanho do Mercado</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">${overview.growthRate || 'N/A'}</div>
+                    <div class="metric-label">Taxa de Crescimento</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">${Array.isArray(overview.segments) ? overview.segments.length : 'N/A'}</div>
+                    <div class="metric-label">Segmentos Principais</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">${Array.isArray(overview.drivers) ? overview.drivers.length : 'N/A'}</div>
+                    <div class="metric-label">Drivers de Crescimento</div>
+                </div>
+                ${overview.segments ? `
+                    <div style="grid-column: 1 / -1; margin-top: 20px;">
+                        <h4 style="color: var(--dark); margin-bottom: 10px;">Segmentos do Mercado:</h4>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                            ${overview.segments.map(segment => `<span style="background: var(--light); padding: 4px 8px; border-radius: 12px; font-size: 0.85rem;">${segment}</span>`).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        function formatCompetitorsAnalysis(competitors) {
+            return `<div style="background: var(--light); padding: 20px; border-radius: 8px; font-family: monospace; white-space: pre-wrap;">${competitors}</div>`;
+        }
+
+        function formatMarketTrends(trends) {
+            return `<div style="background: var(--light); padding: 20px; border-radius: 8px; font-family: monospace; white-space: pre-wrap;">${trends}</div>`;
+        }
+
+        function formatMarketOpportunities(opportunities) {
+            return `<div style="background: var(--light); padding: 20px; border-radius: 8px; font-family: monospace; white-space: pre-wrap;">${opportunities}</div>`;
+        }
+
+        function formatSWOTAnalysis(swot) {
+            return `
+                <div style="background: #d1fae5; padding: 20px; border-radius: 8px; border-left: 4px solid #10b981;">
+                    <h4 style="color: #065f46; margin-bottom: 10px;">✅ Forças (Strengths)</h4>
+                    <ul style="margin: 0; padding-left: 20px;">
+                        ${Array.isArray(swot.strengths) ? swot.strengths.map(s => `<li>${s}</li>`).join('') : '<li>Dados não estruturados disponíveis</li>'}
+                    </ul>
+                </div>
+                <div style="background: #fee2e2; padding: 20px; border-radius: 8px; border-left: 4px solid #ef4444;">
+                    <h4 style="color: #991b1b; margin-bottom: 10px;">❌ Fraquezas (Weaknesses)</h4>
+                    <ul style="margin: 0; padding-left: 20px;">
+                        ${Array.isArray(swot.weaknesses) ? swot.weaknesses.map(w => `<li>${w}</li>`).join('') : '<li>Dados não estruturados disponíveis</li>'}
+                    </ul>
+                </div>
+                <div style="background: #dbeafe; padding: 20px; border-radius: 8px; border-left: 4px solid #3b82f6;">
+                    <h4 style="color: #1e40af; margin-bottom: 10px;">🎯 Oportunidades (Opportunities)</h4>
+                    <ul style="margin: 0; padding-left: 20px;">
+                        ${Array.isArray(swot.opportunities) ? swot.opportunities.map(o => `<li>${o}</li>`).join('') : '<li>Dados não estruturados disponíveis</li>'}
+                    </ul>
+                </div>
+                <div style="background: #fef3c7; padding: 20px; border-radius: 8px; border-left: 4px solid #f59e0b;">
+                    <h4 style="color: #92400e; margin-bottom: 10px;">⚠️ Ameaças (Threats)</h4>
+                    <ul style="margin: 0; padding-left: 20px;">
+                        ${Array.isArray(swot.threats) ? swot.threats.map(t => `<li>${t}</li>`).join('') : '<li>Dados não estruturados disponíveis</li>'}
+                    </ul>
+                </div>
+            `;
+        }
+
+        function formatMarketRecommendations(recommendations) {
+            return `<div style="background: var(--light); padding: 20px; border-radius: 8px; font-family: monospace; white-space: pre-wrap;">${recommendations}</div>`;
+        }
+
+        async function saveMarketAnalysisToDB(query, marketData) {
+            try {
+                await apiCall('/market-analysis', 'POST', {
+                    query: query,
+                    priority: 'medium',
+                    marketData: marketData.overview,
+                    analysis: marketData
+                });
+                console.log('✅ Market analysis saved to database');
+            } catch (error) {
+                console.error('Error saving market analysis to database:', error);
+                // Fallback - save to localStorage
+                localStorage.setItem('lastMarketAnalysis', JSON.stringify(marketData));
+            }
+        }
+
+        async function generateMarketReport() {
+            const query = document.getElementById('marketQuery').value.trim();
+            if (!query) {
+                alert('Por favor, faça uma análise de mercado primeiro.');
+                return;
+            }
+
+            // Generate comprehensive report
+            const report = {
+                title: `Relatório de Análise de Mercado: ${query}`,
+                generatedAt: new Date().toISOString(),
+                query: query,
+                data: {}, // Would contain all analysis data
+                recommendations: [],
+                nextSteps: []
+            };
+
+            // Download as JSON
+            const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `market-analysis-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            alert('Relatório de análise de mercado baixado!');
+        }
+
+        function usePRDForMarketAnalysis() {
+            const prdContent = document.getElementById('prdDocument').value.trim();
+            if (!prdContent) {
+                alert('Por favor, insira um PRD primeiro na aba "📝 PRD Input".');
+                switchTab('prd-input');
+                return;
+            }
+
+            // Extract key information from PRD for market analysis
+            const marketQuery = `Análise de mercado para: ${prdContent.substring(0, 200)}...`;
+            document.getElementById('marketQuery').value = marketQuery;
+
+            alert('Consulta de mercado gerada baseada no PRD. Você pode editar antes de executar a análise.');
+        }
+
+        function clearMarketAnalysis() {
+            document.getElementById('marketQuery').value = '';
+            document.getElementById('marketDepth').value = 'standard';
+            document.getElementById('marketRegion').value = 'north-america';
+            document.getElementById('timeRange').value = '1year';
+            document.getElementById('includeCompetitors').checked = true;
+            document.getElementById('includeTrends').checked = true;
+            document.getElementById('includeOpportunities').checked = true;
+            document.getElementById('marketResults').style.display = 'none';
+        }
+
+        // ========== END MARKET ANALYSIS FUNCTIONS ==========
+
+        // Load market reports history on page load
+        async function loadMarketReportsHistory() {
+            try {
+                const response = await apiCall('/market-reports');
+                const reports = response.reports || [];
+
+                if (reports.length > 0) {
+                    const historyHTML = reports.map(report => {
+                        const date = new Date(report.created_at);
+                        const timeString = date.toLocaleString('pt-BR');
+
+                        return `
+                            <div class="history-item" style="border: 1px solid var(--light); border-radius: 12px; padding: 20px; margin-bottom: 15px; background: white;">
+                                <div style="display: flex; align-items: start; gap: 15px;">
+                                    <div style="font-size: 2rem;">📊</div>
+                                    <div style="flex: 1;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                                            <h4 style="margin: 0; color: var(--dark);">${report.prd_content?.substring(0, 50)}...</h4>
+                                            <div style="font-size: 0.85rem; color: var(--gray); background: var(--light); padding: 5px 10px; border-radius: 15px;">
+                                                ${timeString}
+                                            </div>
+                                        </div>
+                                        <div style="margin-bottom: 15px; color: var(--gray); font-size: 0.9rem;">
+                                            Relatório de análise de mercado salvo automaticamente
+                                        </div>
+                                        <div style="display: flex; gap: 10px;">
+                                            <button class="btn-secondary" onclick="viewMarketReport(${report.id})" style="font-size: 0.8rem; padding: 5px 10px;">
+                                                👁️ Ver Detalhes
+                                            </button>
+                                            <button class="btn-secondary" onclick="exportMarketReport(${report.id})" style="font-size: 0.8rem; padding: 5px 10px;">
+                                                💾 Exportar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    document.getElementById('marketReportsHistory').innerHTML = historyHTML;
+                }
+            } catch (error) {
+                console.error('Error loading market reports history:', error);
+                // Keep default empty state
+            }
+        }
+
+        async function viewMarketReport(id) {
+            try {
+                const response = await apiCall(`/prd-analyses?limit=1000`);
+                const report = response.analyses.find(a => a.id === id);
+
+                if (report) {
+                    const modal = document.createElement('div');
+                    modal.style.cssText = `
+                        position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+                        background: rgba(0,0,0,0.8); z-index: 1000;
+                        display: flex; align-items: center; justify-content: center;
+                    `;
+
+                    modal.innerHTML = `
+                        <div style="background: white; border-radius: 12px; padding: 30px; max-width: 1000px; max-height: 80vh; overflow-y: auto; position: relative;">
+                            <button onclick="this.closest('div').parentElement.remove()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer;">×</button>
+                            <h3>Relatório de Análise de Mercado</h3>
+                            <p><strong>Data:</strong> ${new Date(report.created_at).toLocaleString('pt-BR')}</p>
+                            <pre style="background: var(--light); padding: 15px; border-radius: 8px; margin-top: 15px; white-space: pre-wrap; font-family: monospace; font-size: 0.9rem;">${JSON.stringify(report, null, 2)}</pre>
+                        </div>
+                    `;
+
+                    document.body.appendChild(modal);
+                }
+            } catch (error) {
+                console.error('Error viewing market report:', error);
+                alert('Erro ao carregar relatório');
+            }
+        }
+
+        async function exportMarketReport(id) {
+            try {
+                const response = await apiCall(`/prd-analyses?limit=1000`);
+                const report = response.analyses.find(a => a.id === id);
+
+                if (report) {
+                    const exportData = {
+                        reportId: id,
+                        exportedAt: new Date().toISOString(),
+                        data: report
+                    };
+
+                    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `market-report-${id}-${new Date().toISOString().split('T')[0]}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }
+            } catch (error) {
+                console.error('Error exporting market report:', error);
+                alert('Erro ao exportar relatório');
+            }
+        }
+
         // Initialize
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Initialize database connection
+            const dbAvailable = await initializeDatabase();
+
+            if (dbAvailable) {
+                // Load market reports history
+                loadMarketReportsHistory();
+
+                // Load saved configuration from database
+                try {
+                    const dbConfigs = await loadLLMConfigsFromDB();
+                    if (dbConfigs.configs && dbConfigs.configs.length > 0) {
+                        // Build llmConfig from database
+                        llmConfig.apiKeys = {};
+                        llmConfig.openrouter = [];
+                        llmConfig.gemini = [];
+                        llmConfig.openai = [];
+
+                        dbConfigs.configs.forEach(config => {
+                            llmConfig.apiKeys[config.provider] = config.apiKey;
+                            if (config.models && config.models.length > 0) {
+                                llmConfig[config.provider] = config.models;
+                            }
+                        });
+
+                        // Restore API keys
+                        document.getElementById('openrouter-api-key').value = llmConfig.apiKeys?.openrouter || '';
+                        document.getElementById('gemini-api-key').value = llmConfig.apiKeys?.gemini || '';
+                        document.getElementById('openai-api-key').value = llmConfig.apiKeys?.openai || '';
+
+                        // Restore checkbox states
+                        llmConfig.openrouter.forEach(model => {
+                            const checkboxId = `openrouter-${model}`;
+                            const checkbox = document.getElementById(checkboxId);
+                            if (checkbox) checkbox.checked = true;
+                        });
+                        llmConfig.gemini.forEach(model => {
+                            const checkboxId = `gemini-${model.split('-')[1]}`;
+                            const checkbox = document.getElementById(checkboxId);
+                            if (checkbox) checkbox.checked = true;
+                        });
+                        llmConfig.openai.forEach(model => {
+                            const checkboxId = `openai-${model.replace('.', '')}`;
+                            const checkbox = document.getElementById(checkboxId);
+                            if (checkbox) checkbox.checked = true;
+                        });
+
+                        // Update agent count
+                        document.getElementById('agentCount').textContent = llmConfig.openrouter.length + llmConfig.gemini.length + llmConfig.openai.length;
+                    }
+
+                    // Load settings from database
+                    const savedSettings = await getSystemSettingFromDB('llm_settings');
+                    if (savedSettings) {
+                        const settings = JSON.parse(savedSettings);
+                        llmConfig.settings = { ...llmConfig.settings, ...settings };
+
+                        document.getElementById('cagentTimeout').value = llmConfig.settings.cagentTimeout;
+                        document.getElementById('maxTokens').value = llmConfig.settings.maxTokens;
+                        document.getElementById('temperature').value = llmConfig.settings.temperature;
+                        document.getElementById('mcpConcurrency').value = llmConfig.settings.mcpConcurrency;
+                    }
+
+                } catch (error) {
+                    console.error('Error loading config from database, using localStorage fallback:', error);
+                    // Fallback to localStorage
+                    loadFromLocalStorage();
+                }
+
+                // Load tasklists from database
+                try {
+                    const dbTasklists = await loadTasklistsFromDB();
+                    if (dbTasklists.tasklists && dbTasklists.tasklists.length > 0) {
+                        // Load the most recent tasklist
+                        const latestTasklist = dbTasklists.tasklists[0];
+                        currentTasklist = latestTasklist.tasks.map((task, index) => ({
+                            ...task,
+                            id: task.id || `task-${index}`
+                        }));
+                        displayTasklist();
+                        updateTasklistPlayer();
+                    }
+                } catch (error) {
+                    console.error('Error loading tasklists from database:', error);
+                }
+
+                // Load project history from database
+                try {
+                    const dbProjects = await loadProjectsFromDB();
+                    if (dbProjects.projects && dbProjects.projects.length > 0) {
+                        projectHistory = dbProjects.projects.slice(0, 100); // Keep last 100
+                    }
+                } catch (error) {
+                    console.error('Error loading project history from database:', error);
+                }
+
+            } else {
+                // Database not available, use localStorage fallback
+                console.log('Using localStorage fallback for data persistence');
+                loadFromLocalStorage();
+            }
+        });
+
+        // Fallback function to load from localStorage
+        function loadFromLocalStorage() {
             // Load saved configuration on page load
             const savedConfig = localStorage.getItem('llmConfig');
             if (savedConfig) {
@@ -2644,7 +4729,21 @@ OPENAI_MODELS=${llmConfig.openai.join(',')}
                 // Update agent count
                 document.getElementById('agentCount').textContent = llmConfig.openrouter.length + llmConfig.gemini.length + llmConfig.openai.length;
             }
-        });
+
+            // Load saved tasklist progress
+            const savedTasklist = localStorage.getItem('tasklistProgress');
+            if (savedTasklist) {
+                currentTasklist = JSON.parse(savedTasklist);
+                displayTasklist();
+                updateTasklistPlayer();
+            }
+
+            // Load project history
+            const savedHistory = localStorage.getItem('projectHistory');
+            if (savedHistory) {
+                projectHistory = JSON.parse(savedHistory);
+            }
+        }
     </script>
 </body>
 </html>

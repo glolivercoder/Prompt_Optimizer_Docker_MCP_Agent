@@ -1,0 +1,67 @@
+{
+  "language": "javascript",
+  "library": "material-ui",
+  "library_id": "/mui/material-ui",
+  "description": "Material UI is a comprehensive library of React components implementing Google's Material Design system, trusted by thousands of open-source contributors for over a decade.",
+  "code_snippets": 1680,
+  "trust_score": 8,
+  "versions": ["v5.16.0", "v7.2.0", "v6.5.0", "v4_11_1", "v6_1_3", "v7_3_2"],
+  "docs": [
+    {
+      "title": "Customize Joy UI Theme Tokens using extendTheme",
+      "description": "This snippet demonstrates how to define a custom design language for Joy UI components by extending the default theme. It shows how to customize color palettes (e.g., primary colors) and font families using `extendTheme` and `CssVarsProvider`. Changes made here affect all components that utilize these theme tokens, ensuring design consistency.",
+      "source": "https://github.com/mui/material-ui/blob/master/docs/data/joy/customization/approaches/approaches.md#_snippet_0",
+      "language": "javascript",
+      "code": "import { CssVarsProvider, extendTheme } from '@mui/joy/styles';\n\nconst theme = extendTheme({\n  colorSchemes: {\n    light: {\n      palette: {\n        // affects all Joy components that has `color=\"primary\"` prop.\n        primary: {\n          50: '#fffbeb',\n          100: '#fef3c7',\n          200: '#fde68a',\n          // 300, 400, ..., 800,\n          900: '#78350f',\n        },\n      },\n    },\n  },\n  fontFamily: {\n    display: 'Inter, var(--joy-fontFamily-fallback)',\n    body: 'Inter, var(--joy-fontFamily-fallback)',\n  },\n});\n\nfunction App() {\n  return <CssVarsProvider theme={theme}>...</CssVarsProvider>;\n}"
+    },
+    {
+      "title": "Wrap Material UI components while preserving muiName",
+      "description": "When wrapping a Material UI component, it's crucial to forward its `muiName` static property to ensure proper functionality and prop handling by parent components. This example demonstrates how to create a simple wrapper for an `Icon` component.",
+      "source": "https://github.com/mui/material-ui/blob/master/docs/data/material/guides/composition/composition.md#_snippet_0",
+      "language": "jsx",
+      "code": "const WrappedIcon = (props) => <Icon {...props} />;\nWrappedIcon.muiName = Icon.muiName;"
+    },
+    {
+      "title": "Change Material UI component root element with 'component' prop",
+      "description": "Material UI components offer a `component` prop to change the underlying HTML element they render. This example shows how to transform a default `List` component (which renders a `<ul>`) into one that renders a `<menu>` element instead, providing flexibility for semantic HTML.",
+      "source": "https://github.com/mui/material-ui/blob/master/docs/data/material/guides/composition/composition.md#_snippet_4",
+      "language": "jsx",
+      "code": "<List component=\"menu\">\n  <ListItem>\n    <ListItemButton>\n      <ListItemText primary=\"Trash\" />\n    </ListItemButton>\n  </ListItem>\n  <ListItem>\n    <ListItemButton>\n      <ListItemText primary=\"Spam\" />\n    </ListItemButton>\n  </ListItem>\n</List>"
+    },
+    {
+      "title": "Add new 'dashed' variant to Material UI Button component",
+      "description": "Learn how to introduce a new custom variant, such as `dashed`, to the Material UI Button component. This example applies specific styles like `textTransform: 'none'` and a `2px dashed` border when the `dashed` variant is used, expanding the component's design options.",
+      "source": "https://github.com/mui/material-ui/blob/master/docs/data/material/customization/theme-components/theme-components.md#_snippet_3",
+      "language": "js",
+      "code": "const theme = createTheme({\n  components: {\n    MuiButton: {\n      styleOverrides: {\n        root: {\n          variants: [\n            {\n              // `dashed` is an example value, it can be any name.\n              props: { variant: 'dashed' },\n              style: {\n                textTransform: 'none',\n                border: `2px dashed ${blue[500]}`,\n              },\n            },\n          ],\n        },\n      },\n    },\n  },\n});"
+    },
+    {
+      "title": "Override Default Styles for Joy UI Components in Theme",
+      "description": "This example illustrates how to apply consistent style changes to all instances of a specific Joy UI component directly within the theme. It uses `extendTheme` and the `components` property to target `JoyButton` and override its `fontSize` using `styleOverrides`. This approach ensures that every button across the application adheres to the defined style.",
+      "source": "https://github.com/mui/material-ui/blob/master/docs/data/joy/customization/approaches/approaches.md#_snippet_1",
+      "language": "javascript",
+      "code": "import { CssVarsProvider, extendTheme } from '@mui/joy/styles';\nimport Button from '@mui/joy/Button';\n\nconst theme = extendTheme({\n  components: {\n    // The component identifier always start with `Joy${ComponentName}`.\n    JoyButton: {\n      styleOverrides: {\n        root: ({ theme }) => ({\n          // theme.vars.* return the CSS variables.\n          fontSize: theme.vars.fontSize.lg // 'var(--joy-fontSize-lg)'\n        })\n      }\n    }\n  }\n});\n\nfunction MyApp() {\n  return (\n    <CssVarsProvider theme={theme}>\n      <Button>Text</Button>\n    </CssVarsProvider>\n  );\n}"
+    },
+    {
+      "title": "Forward refs to class components in React StrictMode",
+      "description": "Explains how to modify class components to correctly forward refs, preventing warnings related to `ReactDOM.findDOMNode` in React StrictMode. This pattern ensures that Material-UI components can properly interact with custom class components by providing a designated prop for the forwarded ref.",
+      "source": "https://github.com/mui/material-ui/blob/master/docs/data/material/guides/composition/composition.md#_snippet_9",
+      "language": "diff",
+      "code": " class Component extends React.Component {\n   render() {\n-    const { props } = this;\n+    const { forwardedRef, ...props } = this.props;\n     return <div {...props} ref={forwardedRef} />;\n   }\n }\n\n-export default Component;\n+export default React.forwardRef((props, ref) => <Component {...props} forwardedRef={ref} />);"
+    },
+    {
+      "title": "Apply Container Queries using Material UI sx Prop",
+      "description": "This snippet demonstrates how Material UI's container queries can be directly applied using the `sx` prop on components. It provides a concise way to implement responsive designs where styles adapt based on the dimensions of the component's containing element.",
+      "source": "https://github.com/mui/material-ui/blob/master/docs/pages/blog/material-ui-v6-is-out.md#_snippet_7",
+      "language": "JSX",
+      "code": "<Card\n  sx={{\n    '@sm': {\n      flexDirection: 'row',\n    },\n    '@400/sidebar': {\n      flexDirection: 'row',\n    },\n  }}\n/>"
+    },
+    {
+      "title": "Migrate Material UI Accordion to Slot Pattern",
+      "description": "Illustrates the migration of Material UI components from deprecated `TransitionComponent` and `TransitionProps` to the new standardized `slots` and `slotProps` API for greater flexibility and consistency in element replacement.",
+      "source": "https://github.com/mui/material-ui/blob/master/docs/pages/blog/material-ui-v7-is-here.md#_snippet_0",
+      "language": "diff",
+      "code": " <Accordion\n-  TransitionComponent={CustomTransition}\n-  TransitionProps={{ unmountOnExit: true }}\n+  slots={{ transition: CustomTransition }}\n+  slotProps={{ transition: { unmountOnExit: true } }}\n />"
+    }
+  ]
+}

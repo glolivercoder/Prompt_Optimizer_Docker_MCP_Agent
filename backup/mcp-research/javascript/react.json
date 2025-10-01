@@ -1,0 +1,80 @@
+{
+  "library": "React",
+  "libraryId": "/facebook/react",
+  "description": "React is a JavaScript library for building user interfaces. It allows developers to create interactive web and native applications using reusable components, enabling efficient and scalable UI development.",
+  "trustScore": 9.2,
+  "codeSnippets": 3102,
+  "versions": ["v18_3_1", "v19_1_1"],
+  "keyFeatures": [
+    "Component-based architecture",
+    "Hooks for state management",
+    "Virtual DOM for efficient rendering",
+    "JSX syntax",
+    "Server-side rendering support",
+    "Concurrent features"
+  ],
+  "performanceOptimizations": [
+    "React Compiler with memoization",
+    "Automatic optimization with _c hook",
+    "Memoization of expensive computations",
+    "Efficient re-rendering prevention",
+    "Lazy loading capabilities"
+  ],
+  "hooks": [
+    "useState - State management",
+    "useEffect - Side effects",
+    "useContext - Context consumption",
+    "useReducer - Complex state logic",
+    "useMemo - Value memoization",
+    "useCallback - Function memoization",
+    "useRef - Direct DOM access",
+    "useLayoutEffect - Synchronous effects",
+    "useImperativeHandle - Custom ref behavior",
+    "useDebugValue - DevTools integration"
+  ],
+  "componentPatterns": [
+    "Functional components",
+    "Class components",
+    "Higher-order components",
+    "Render props",
+    "Compound components",
+    "Controlled vs uncontrolled components"
+  ],
+  "bestPractices": [
+    "Use functional components with hooks",
+    "Implement proper key props for lists",
+    "Avoid unnecessary re-renders",
+    "Use React.memo for expensive components",
+    "Follow the Rules of Hooks",
+    "Implement error boundaries",
+    "Use TypeScript for type safety"
+  ],
+  "commonUseCases": [
+    "Single Page Applications (SPA)",
+    "Progressive Web Apps (PWA)",
+    "Mobile apps (React Native)",
+    "Component libraries",
+    "Admin dashboards",
+    "E-commerce platforms",
+    "Social media applications"
+  ],
+  "performanceTips": [
+    "Use React.Profiler to identify bottlenecks",
+    "Implement code splitting with React.lazy",
+    "Optimize bundle size with tree shaking",
+    "Use React.memo strategically",
+    "Avoid inline functions in render",
+    "Use useMemo for expensive calculations",
+    "Implement virtualization for large lists"
+  ],
+  "ecosystem": [
+    "React Router for routing",
+    "Redux/Zustand for state management",
+    "React Query for data fetching",
+    "Styled Components for styling",
+    "Testing Library for testing",
+    "Next.js for full-stack development"
+  ],
+  "lastUpdated": "2025-10-01T04:21:38.544Z",
+  "source": "MCP Context7 - /facebook/react"
+}

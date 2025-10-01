@@ -1,0 +1,74 @@
+{
+  "language": "javascript",
+  "library": "ant-design",
+  "library_id": "/ant-design/ant-design",
+  "description": "Ant Design is an enterprise-class UI design language and React UI library providing high-quality components for web applications.",
+  "code_snippets": 2887,
+  "trust_score": 8.7,
+  "versions": ["4.24.16", "5.16.0", "5.26.2", "3.26.19"],
+  "docs": [
+    {
+      "title": "Ant Design Usage Example",
+      "description": "Demonstrates basic usage of Ant Design components, specifically a Button and a DatePicker, within a React functional component. It shows how to import and render these components.",
+      "source": "https://github.com/ant-design/ant-design/blob/master/README.md#_snippet_4",
+      "language": "tsx",
+      "code": "import { Button, DatePicker } from 'antd';\n\nexport default () => (\n  <>\n    <Button type=\"primary\">PRESS ME</Button>\n    <DatePicker placeholder=\"select date\" />\n  </>\n);"
+    },
+    {
+      "title": "Ant Design React Component Example",
+      "description": "A basic example demonstrating the usage of Ant Design's Button and DatePicker components in a React application. It imports necessary components and renders them within a functional component.",
+      "source": "https://github.com/ant-design/ant-design/blob/master/README-zh_CN.md#_snippet_1",
+      "language": "tsx",
+      "code": "import React from 'react';\nimport { Button, DatePicker } from 'antd';\n\nconst App = () => (\n  <>\n    <Button type=\"primary\">PRESS ME</Button>\n    <DatePicker />\n  </>\n);\n\nexport default App;"
+    },
+    {
+      "title": "Ant Design Search Input Component Usage",
+      "description": "Shows how to implement a Search input component, which helps users narrow down choices within a large dataset. It's designed for efficient information retrieval.",
+      "source": "https://github.com/ant-design/ant-design/blob/master/docs/spec/data-entry.zh-CN.md#_snippet_2",
+      "language": "JavaScript",
+      "code": "import React from 'react';\nimport ReactDOM from 'react-dom';\nimport { Input } from 'antd';\n\nconst { Search } = Input;\n\nconst onSearch = value => console.log(value);\n\nReactDOM.render(<Search placeholder=\"input search text\" onSearch={onSearch} style={{ width: 200 }} />, mountNode);\n"
+    },
+    {
+      "title": "Ant Design DatePicker Component Usage",
+      "description": "Shows the DatePicker component, providing a visual interface for selecting dates or date ranges. It simplifies date input for users.",
+      "source": "https://github.com/ant-design/ant-design/blob/master/docs/spec/data-entry.zh-CN.md#_snippet_9",
+      "language": "JavaScript",
+      "code": "import React from 'react';\nimport ReactDOM from 'react-dom';\nimport { DatePicker, Space } from 'antd';\n\nconst { RangePicker } = DatePicker;\n\nconst onChange = (date, dateString) => {\n  console.log(date, dateString);\n};\n\nReactDOM.render(\n  <Space direction=\"vertical\">\n    <DatePicker onChange={onChange} />\n    <DatePicker onChange={onChange} picker=\"week\" />\n    <DatePicker onChange={onChange} picker=\"month\" />\n    <DatePicker onChange={onChange} picker=\"quarter\" />\n    <DatePicker onChange={onChange} picker=\"year\" />\n    <RangePicker onChange={onChange} />\n  </Space>,\n  mountNode,\n);\n"
+    },
+    {
+      "title": "Ant Design Input Component Usage",
+      "description": "Demonstrates the basic usage of the Input component in Ant Design for single-line text entry. It's a fundamental control for capturing text data.",
+      "source": "https://github.com/ant-design/ant-design/blob/master/docs/spec/data-entry.zh-CN.md#_snippet_0",
+      "language": "JavaScript",
+      "code": "import React from 'react';\nimport ReactDOM from 'react-dom';\nimport { Input } from 'antd';\n\nReactDOM.render(<Input placeholder=\"Basic usage\" />, mountNode);\n"
+    },
+    {
+      "title": "Ant Design Transfer Component Usage",
+      "description": "Illustrates the Transfer component, which facilitates selection by moving items between two columns. It offers a visual way to manage choices.",
+      "source": "https://github.com/ant-design/ant-design/blob/master/docs/spec/data-entry.zh-CN.md#_snippet_8",
+      "language": "JavaScript",
+      "code": "import React from 'react';\nimport ReactDOM from 'react-dom';\nimport { Transfer } from 'antd';\n\nconst targetKeys = [];\nconst mockData = [];\nfor (let i = 0; i < 20; i++) {\n  mockData.push({\n    key: i.toString(),\n    title: `content${i}`,\n    description: `description of content${i}`,\n    disabled: false,\n  });\n}\n\nconst onChange = (targetKeys, direction, moveKeys) => {\n  console.log(targetKeys, direction, moveKeys);\n};\n\nReactDOM.render(\n  <Transfer\n    dataSource={mockData}\n    titles={['Source', 'Target']}\n    targetKeys={targetKeys}\n    onChange={onChange}\n    render={item => `${item.title}-${item.description}`}\n  />,\n  mountNode,\n);\n"
+    },
+    {
+      "title": "Ant Design Login Template",
+      "description": "Provides a standard login page template using Ant Design components. This is a common UI pattern for user authentication.",
+      "source": "https://github.com/ant-design/ant-design/blob/master/docs/spec/research-form.zh-CN.md#_snippet_0",
+      "language": "jsx",
+      "code": "import React from 'react';\nimport { Form, Input, Button, Checkbox } from 'antd';\nimport { UserOutlined, LockOutlined } from '@ant-design/icons';\n\nconst NormalLoginForm = () => {\n  const onFinish = (values) => {\n    console.log('Received values of form: ', values);\n  };\n\n  return (\n    <Form\n      name=\"normal_login\"\n      className=\"login-form\"\n      initialValues={{\n        remember: true,\n      }}\n      onFinish={onFinish}\n    >\n      <Form.Item\n        name=\"username\"\n        rules={[\n          {\n            required: true,\n            message: 'Please input your Username!',\n          },\n        ]}\n      >\n        <Input prefix={<UserOutlined className=\"site-form-item-icon\" />} placeholder=\"Username\" />\n      </Form.Item>\n      <Form.Item\n        name=\"password\"\n        rules={[\n          {\n            required: true,\n            message: 'Please input your Password!',\n          },\n        ]}\n      >\n        <Input\n          prefix={<LockOutlined className=\"site-form-item-icon\" />}\n          type=\"password\"\n          placeholder=\"Password\"\n        />\n      </Form.Item>\n      <Form.Item>\n        <Form.Item name=\"remember\" valuePropName=\"checked\" noStyle>\n          <Checkbox>Remember me</Checkbox>\n        </Form.Item>\n        <a className=\"login-form-forgot\" href=\"\">\n          Forgot password\n        </a>\n      </Form.Item>\n      <Form.Item>\n        <Button type=\"primary\" htmlType=\"submit\" className=\"login-form-button\">\n          Log in\n        </Button>\n        Or <a href=\"\">register now!</a>\n      </Form.Item>\n    </Form>\n  );\n};\n\nexport default NormalLoginForm;"
+    },
+    {
+      "title": "Ant Design Registration Template",
+      "description": "Provides a standard registration page template using Ant Design components. This is a common UI pattern for new user sign-ups.",
+      "source": "https://github.com/ant-design/ant-design/blob/master/docs/spec/research-form.zh-CN.md#_snippet_1",
+      "language": "jsx",
+      "code": "import React from 'react';\nimport { Form, Input, Button } from 'antd';\nimport { UserOutlined, LockOutlined, MailOutlined } from '@ant-design/icons';\n\nconst RegisterForm = () => {\n  const onFinish = (values) => {\n    console.log('Received values of form: ', values);\n  };\n\n  return (\n    <Form\n      name=\"normal_register\"\n      className=\"register-form\"\n      onFinish={onFinish}\n    >\n      <Form.Item\n        name=\"username\"\n        rules={[\n          {\n            required: true,\n            message: 'Please input your Username!',\n          },\n        ]}\n      >\n        <Input prefix={<UserOutlined className=\"site-form-item-icon\" />} placeholder=\"Username\" />\n      </Form.Item>\n      <Form.Item\n        name=\"email\"\n        rules={[\n          {\n            required: true,\n            message: 'Please input your Email!',\n          },\n          {\n            type: 'email',\n            message: 'The input is not valid E-mail!',\n          },\n        ]}\n      >\n        <Input prefix={<MailOutlined className=\"site-form-item-icon\" />} placeholder=\"Email\" />\n      </Form.Item>\n      <Form.Item\n        name=\"password\"\n        rules={[\n          {\n            required: true,\n            message: 'Please input your Password!',\n          },\n        ]}\n        hasFeedback\n      >\n        <Input\n          prefix={<LockOutlined className=\"site-form-item-icon\" />}\n          type=\"password\"\n          placeholder=\"Password\"\n        />\n      </Form.Item>\n      <Form.Item\n        name=\"confirm\"\n        dependencies={['password']}\n        rules={[\n          {\n            required: true,\n            message: 'Please confirm your password!',\n          },\n          ({ getFieldValue }) => ({\n            validator(_, value) {\n              if (!value || getFieldValue('password') === value) {\n                return Promise.resolve();\n              }\n              return Promise.reject(new Error('The two passwords that you entered do not match!'));\n            },\n          }),\n        ]}\n        hasFeedback\n      >\n        <Input\n          prefix={<LockOutlined className=\"site-form-item-icon\" />}\n          type=\"password\"\n          placeholder=\"Confirm Password\"\n        />\n      </Form.Item>\n\n      <Form.Item>\n        <Button type=\"primary\" htmlType=\"submit\" className=\"register-form-button\">\n          Register\n        </Button>\n      </Form.Item>\n    </Form>\n  );\n};\n\nexport default RegisterForm;"
+    },
+    {
+      "title": "Ant Design Textarea Component Usage",
+      "description": "Illustrates the use of the Textarea component for multi-line text input, suitable for longer text entries. It allows users to input extensive text content.",
+      "source": "https://github.com/ant-design/ant-design/blob/master/docs/spec/data-entry.zh-CN.md#_snippet_1",
+      "language": "JavaScript",
+      "code": "import React from 'react';\nimport ReactDOM from 'react-dom';\nimport { Input } from 'antd';\n\nconst { TextArea } = Input;\n\nReactDOM.render(<TextArea rows={4} />, mountNode);\n"
+    }
+  ]
+}
